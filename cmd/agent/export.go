@@ -37,10 +37,10 @@ var exportCmd = &cobra.Command{
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
@@ -59,5 +59,4 @@ func init() {
 	}
 	exportCmd.Flags().StringP("output-file", "f", "agent.blob", "Output file name. Default: agent.blob (optional)")
 	exportCmd.Flags().StringP("export-format", "t", "blob", "Export format type: json or blob. blob by default. Default: blob (optional)")
-
 }

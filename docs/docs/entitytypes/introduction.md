@@ -33,6 +33,22 @@ The `cxcli` has a command that allows you to update an entity type. You can find
 The `cxcli` has a command that allows you to delete your entity type. You can find a more detailed explanation [here](/entitytypes/delete).
 
 
+## List
+
+The `cxcli` has a command that lists the entity types of an agent. You can find a more detailed explanation [here](/entitytypes/list)
+
+## Get
+
+The `cxcli` has a command that shows all the information of an entity type. You can find a more detailed explanation [here](/entitytypes/get)
+
+## Export
+
+The `cxcli` has a command that exports the entity types of an agent to a file or to Cloud Storage. You can find a more detailed explanation [here](/entitytypes/export)
+
+## Import
+
+The `cxcli` has a command that imports entity types into an agent. You can find a more detailed explanation [here](/entitytypes/import)
+
 ## Useful Links
 
 If you want to see the full usage of the `cxcli entity-type` command, please refer to this [page](/cmd/cxcli_entity-type).

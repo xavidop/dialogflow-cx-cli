@@ -5,6 +5,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Delete deletes a generator.
 func Delete(name, locationID, projectID, agentName, force string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -18,7 +19,7 @@ func Delete(name, locationID, projectID, agentName, force string) error {
 	}
 	defer generatorClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

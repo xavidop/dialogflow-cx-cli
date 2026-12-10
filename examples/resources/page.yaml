@@ -1,0 +1,17 @@
+displayName: Order Status
+entryFulfillment:
+  messages:
+    - text:
+        text:
+          - Let me check the status of your order.
+form:
+  parameters:
+    - displayName: order-number
+      entityType: projects/-/locations/-/agents/-/entityTypes/sys.number
+      required: true
+      fillBehavior:
+        initialPromptFulfillment:
+          messages:
+            - text:
+                text:
+                  - What is your order number?

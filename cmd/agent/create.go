@@ -20,7 +20,7 @@ var createCmd = &cobra.Command{
 		// Get the information
 		locationID, _ := cmd.Flags().GetString("location-id")
 		projectID, _ := cmd.Flags().GetString("project-id")
-		localeId, _ := cmd.Flags().GetString("locale")
+		localeID, _ := cmd.Flags().GetString("locale")
 		description, _ := cmd.Flags().GetString("description")
 		timezone, _ := cmd.Flags().GetString("timezone")
 		supportedLocales, _ := cmd.Flags().GetStringSlice("supported-locales")
@@ -33,7 +33,7 @@ var createCmd = &cobra.Command{
 		agentName := args[0]
 
 		createInput := &types.CreateUpdateAgent{
-			DefaultLanguageCode:      localeId,
+			DefaultLanguageCode:      localeID,
 			Description:              description,
 			TimeZone:                 timezone,
 			SupportedLanguageCodes:   supportedLocales,
@@ -49,10 +49,10 @@ var createCmd = &cobra.Command{
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
@@ -86,5 +86,4 @@ func init() {
 	createCmd.Flags().StringP("enable-interaction-logging", "b", "", "Enable interaction logging for this agent. Possible values: true or false (optional)")
 	createCmd.Flags().StringP("enable-speech-adaptation", "s", "", "Enable speech adaptation for this agent. Possible values: true or false (optional)")
 	createCmd.Flags().StringP("enable-spell-correction", "n", "", "Enable spell correction for this agent. Possible values: true or false (optional)")
-
 }

@@ -20,20 +20,20 @@ var createCmd = &cobra.Command{
 		locationID, _ := cmd.Flags().GetString("location-id")
 		projectID, _ := cmd.Flags().GetString("project-id")
 		agentName, _ := cmd.Flags().GetString("agent-name")
-		localeId, _ := cmd.Flags().GetString("locale")
+		localeID, _ := cmd.Flags().GetString("locale")
 		trainingPhrases, _ := cmd.Flags().GetStringSlice("training-phrases")
 		description, _ := cmd.Flags().GetString("description")
 		intentName := args[0]
 
-		if err := intent.Create(intentName, description, locationID, projectID, agentName, localeId, trainingPhrases); err != nil {
+		if err := intent.Create(intentName, description, locationID, projectID, agentName, localeID, trainingPhrases); err != nil {
 			global.Log.Errorf("%s", err.Error())
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
@@ -62,5 +62,4 @@ func init() {
 	}
 	createCmd.Flags().StringP("locale", "e", "", "Locale of the intent. Default: agent locale (optional)")
 	createCmd.Flags().StringP("description", "d", "", "Description for this intent (optional)")
-
 }

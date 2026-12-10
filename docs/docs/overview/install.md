@@ -127,19 +127,23 @@ Download the pre-compiled binaries from the [releases page][releases] and copy t
 
 All artifacts are checksummed, and the checksum file is signed with [cosign][].
 
-1. Download the files you want along with the `checksums.txt`, `checksum.txt.pem`, and `checksums.txt.sig` files from the [releases][releases] page:
+1. Download the files you want along with the `checksums.txt` and `checksums.txt.sigstore.json` files from the [releases][releases] page:
     ```sh
     wget https://github.com/xavidop/dialogflow-cx-cli/releases/download/__VERSION__/checksums.txt
-    wget https://github.com/xavidop/dialogflow-cx-cli/releases/download/__VERSION__/checksums.txt.sig
-    wget https://github.com/xavidop/dialogflow-cx-cli/releases/download/__VERSION__/checksums.txt.pem
+    wget https://github.com/xavidop/dialogflow-cx-cli/releases/download/__VERSION__/checksums.txt.sigstore.json
     ```
 1. Verify the signature:
     ```sh
-    COSIGN_EXPERIMENTAL=1 cosign verify-blob \
-    --cert checksums.txt.pem \
-    --signature checksums.txt.sig \
+    cosign verify-blob \
+    --bundle checksums.txt.sigstore.json \
+    --certificate-identity-regexp '^https://github.com/xavidop/dialogflow-cx-cli/\.github/workflows/release_build\.yml@refs/tags/' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
     checksums.txt
     ```
+
+    !!! info
+        Releases up to `v1.239.0` were signed with an older version of cosign. They have the `checksums.txt.pem` and `checksums.txt.sig` files instead of the bundle, and you verify them by replacing the `--bundle` flag with `--certificate checksums.txt.pem --signature checksums.txt.sig`.
+
 1. If the signature is valid, you can then verify the SHA256 sums match with the downloaded binary:
     ```sh
     sha256sum --ignore-missing -c checksums.txt
@@ -152,11 +156,11 @@ Our Docker images are signed with [cosign][].
 Verify the signatures:
 
 ```sh
-COSIGN_EXPERIMENTAL=1 cosign verify xavidop/cxcli
+cosign verify \
+--certificate-identity-regexp '^https://github.com/xavidop/dialogflow-cx-cli/\.github/workflows/release_build\.yml@refs/tags/' \
+--certificate-oidc-issuer https://token.actions.githubusercontent.com \
+xavidop/cxcli
 ```
-
-!!! info
-    The `.pem` and `.sig` files are the image `name:tag`, replacing `/` and `:` with `-`.
 
 ## Running with Docker
 

@@ -5,6 +5,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Update updates a webhook.
 func Update(name, url, locationID, projectID, agentName, environment, flexible, requestBody, parametersMapping string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -18,7 +19,7 @@ func Update(name, url, locationID, projectID, agentName, environment, flexible, 
 	}
 	defer webhookClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
@@ -30,12 +31,12 @@ func Update(name, url, locationID, projectID, agentName, environment, flexible, 
 		}
 		defer environmentClient.Close()
 
-		env, err := cxpkg.GetEnvironmentIdByName(environmentClient, agent.GetName(), environment)
+		env, err := cxpkg.GetEnvironmentIDByName(environmentClient, agent.GetName(), environment)
 		if err != nil {
 			return err
 		}
 
-		webhook, err := cxpkg.GetWebhookIdByName(webhookClient, agent, name)
+		webhook, err := cxpkg.GetWebhookIDByName(webhookClient, agent, name)
 		if err != nil {
 			return err
 		}

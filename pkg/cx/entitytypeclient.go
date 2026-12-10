@@ -14,39 +14,38 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateEntityTypeRESTClient(locationId string) (*cx.EntityTypesClient, error) {
+// CreateEntityTypeRESTClient creates a client for the entity types service that calls the API over REST.
+func CreateEntityTypeRESTClient(locationID string) (*cx.EntityTypesClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewEntityTypesRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewEntityTypesRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewEntityTypesRESTClient(ctx, endpoint)
 }
 
-func CreateEntityTypeGRPCClient(locationId string) (*cx.EntityTypesClient, error) {
+// CreateEntityTypeGRPCClient creates a client for the entity types service that calls the API over gRPC.
+func CreateEntityTypeGRPCClient(locationID string) (*cx.EntityTypesClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewEntityTypesClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewEntityTypesClient(ctx, endpoint)
 	}
-
+	return cx.NewEntityTypesClient(ctx, endpoint)
 }
 
-func CreateEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent, entityTypeName, localeId string, entities []string, redacted string) (*cxpb.EntityType, error) {
+// CreateEntityType creates an entity type.
+func CreateEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent, entityTypeName, localeID string, entities []string, redacted string) (*cxpb.EntityType, error) {
 	ctx := context.Background()
 	localeToUse := agent.GetDefaultLanguageCode()
-	if localeId != "" {
-		localeToUse = localeId
+	if localeID != "" {
+		localeToUse = localeID
 	}
 
 	entityTypesEntities, err := CreateEntityTypesEntities(entities)
@@ -78,13 +77,14 @@ func CreateEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent
 	return entityTypesClient.CreateEntityType(ctx, reqCreateEntityType)
 }
 
-func UpdateEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent, entityTypeName, localeId string, entities []string, redacted string) (*cxpb.EntityType, error) {
+// UpdateEntityType updates an entity type.
+func UpdateEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent, entityTypeName, localeID string, entities []string, redacted string) (*cxpb.EntityType, error) {
 	ctx := context.Background()
 	paths := []string{}
 
 	localeToUse := agent.GetDefaultLanguageCode()
-	if localeId != "" {
-		localeToUse = localeId
+	if localeID != "" {
+		localeToUse = localeID
 	}
 
 	entityTypesEntities, err := CreateEntityTypesEntities(entities)
@@ -92,7 +92,7 @@ func UpdateEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent
 		return nil, err
 	}
 
-	entity, err := GetEntityTypeIdByName(entityTypesClient, agent, entityTypeName)
+	entity, err := GetEntityTypeIDByName(entityTypesClient, agent, entityTypeName)
 	if err != nil {
 		return nil, err
 	}
@@ -121,6 +121,7 @@ func UpdateEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent
 	return entityTypesClient.UpdateEntityType(ctx, reqUpdateEntityType)
 }
 
+// CreateEntityTypesEntities parses entities written as "value@synonym1|synonym2".
 func CreateEntityTypesEntities(entities []string) ([]*cxpb.EntityType_Entity, error) {
 	entityTypesEntities := []*cxpb.EntityType_Entity{}
 	for _, entity := range entities {
@@ -140,7 +141,8 @@ func CreateEntityTypesEntities(entities []string) ([]*cxpb.EntityType_Entity, er
 	return entityTypesEntities, nil
 }
 
-func GetEntityTypeIdByName(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent, entityTypeName string) (*cxpb.EntityType, error) {
+// GetEntityTypeIDByName returns the entity type that has the given display name.
+func GetEntityTypeIDByName(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent, entityTypeName string) (*cxpb.EntityType, error) {
 	ctx := context.Background()
 
 	reqEntityTypeList := &cxpb.ListEntityTypesRequest{
@@ -161,13 +163,13 @@ func GetEntityTypeIdByName(entityTypesClient *cx.EntityTypesClient, agent *cxpb.
 	}
 
 	return nil, errors.New("entity type not found")
-
 }
 
+// DeleteEntityType deletes an entity type.
 func DeleteEntityType(entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent, entityTypeName, force string) error {
 	ctx := context.Background()
 
-	entityType, err := GetEntityTypeIdByName(entityTypesClient, agent, entityTypeName)
+	entityType, err := GetEntityTypeIDByName(entityTypesClient, agent, entityTypeName)
 	if err != nil {
 		return err
 	}

@@ -6,6 +6,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// Suite is a suite file of the NLU profiler: the agent to test and the test files to
+// run.
 type Suite struct {
 	Name        string   `yaml:"name"`
 	Description string   `yaml:"description"`
@@ -15,6 +17,7 @@ type Suite struct {
 	Tests       []*Tests `yaml:"tests"`
 }
 
+// NewSuite reads a suite from a YAML file.
 func NewSuite(file string) (*Suite, error) {
 	suite := &Suite{}
 
@@ -23,7 +26,7 @@ func NewSuite(file string) (*Suite, error) {
 		return suite, err
 	}
 
-	err = yaml.Unmarshal([]byte(yfile), &suite)
+	err = yaml.Unmarshal(yfile, &suite)
 	if err != nil {
 		return suite, err
 	}

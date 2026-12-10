@@ -16,7 +16,7 @@ var executeCmd = &cobra.Command{
 	Short:   "Execute a suite",
 	Args:    cobra.ExactArgs(1),
 
-	Run: func(cmd *cobra.Command, args []string) {
+	Run: func(_ *cobra.Command, args []string) {
 		suite := args[0]
 
 		if err := profileconversation.ExecuteSuite(suite); err != nil {
@@ -24,14 +24,13 @@ var executeCmd = &cobra.Command{
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
 func init() {
 	profileconversationCmd.AddCommand(executeCmd)
-
 }

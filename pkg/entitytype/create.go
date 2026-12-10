@@ -1,3 +1,5 @@
+// Package entitytype implements the actions of the cxcli entity-type commands that are
+// driven by flags.
 package entitytype
 
 import (
@@ -5,8 +7,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
-func Create(entityTypeName, locationID, projectID, agentName, localeId string, entities []string, redacted string) error {
-
+// Create creates an entity type.
+func Create(entityTypeName, locationID, projectID, agentName, localeID string, entities []string, redacted string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -19,12 +21,12 @@ func Create(entityTypeName, locationID, projectID, agentName, localeId string, e
 	}
 	defer entityTypeClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
-	entityType, err := cxpkg.CreateEntityType(entityTypeClient, agent, entityTypeName, localeId, entities, redacted)
+	entityType, err := cxpkg.CreateEntityType(entityTypeClient, agent, entityTypeName, localeID, entities, redacted)
 	if err != nil {
 		return err
 	}

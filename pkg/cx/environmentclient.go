@@ -13,35 +13,34 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateEnvironmentRESTClient(locationId string) (*cx.EnvironmentsClient, error) {
+// CreateEnvironmentRESTClient creates a client for the environments service that calls the API over REST.
+func CreateEnvironmentRESTClient(locationID string) (*cx.EnvironmentsClient, error) {
 	ctx := context.Background()
 
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewEnvironmentsRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewEnvironmentsRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewEnvironmentsRESTClient(ctx, endpoint)
 }
 
-func CreateEnvironmentGRPCClient(locationId string) (*cx.EnvironmentsClient, error) {
+// CreateEnvironmentGRPCClient creates a client for the environments service that calls the API over gRPC.
+func CreateEnvironmentGRPCClient(locationID string) (*cx.EnvironmentsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewEnvironmentsClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewEnvironmentsClient(ctx, endpoint)
 	}
-
+	return cx.NewEnvironmentsClient(ctx, endpoint)
 }
 
+// CreateEnvironment creates an environment.
 func CreateEnvironment(environmentClient *cx.EnvironmentsClient, versionClient *cx.VersionsClient, flowClient *cx.FlowsClient, agent *cxpb.Agent, environmentName, description string, flowVersions []string) (*cxpb.Environment, error) {
 	ctx := context.Background()
 
@@ -72,11 +71,12 @@ func CreateEnvironment(environmentClient *cx.EnvironmentsClient, versionClient *
 	return resp, nil
 }
 
+// UpdateEnvironment updates an environment.
 func UpdateEnvironment(environmentClient *cx.EnvironmentsClient, versionClient *cx.VersionsClient, flowClient *cx.FlowsClient, agent *cxpb.Agent, environmentName, description string, flowVersions []string) (*cxpb.Environment, error) {
 	ctx := context.Background()
 	paths := []string{}
 
-	environment, err := GetEnvironmentIdByName(environmentClient, agent.GetName(), environmentName)
+	environment, err := GetEnvironmentIDByName(environmentClient, agent.GetName(), environmentName)
 	if err != nil {
 		return nil, err
 	}
@@ -123,12 +123,12 @@ func parseFlowVersions(flowVersions []string, agent *cxpb.Agent, versionClient *
 		flowName := strings.TrimSpace(strings.Split(flowVersion, "@")[0])
 		versionName := strings.TrimSpace(strings.Split(flowVersion, "@")[1])
 
-		flow, err := GetFlowIdByName(flowClient, agent, flowName)
+		flow, err := GetFlowIDByName(flowClient, agent, flowName)
 		if err != nil {
 			return nil, err
 		}
 
-		version, err := GetVersionIdByName(versionClient, flow, versionName)
+		version, err := GetVersionIDByName(versionClient, flow, versionName)
 		if err != nil {
 			return nil, err
 		}
@@ -141,10 +141,11 @@ func parseFlowVersions(flowVersions []string, agent *cxpb.Agent, versionClient *
 	return versionConfigs, nil
 }
 
+// DeleteEnvironment deletes an environment.
 func DeleteEnvironment(environmentClient *cx.EnvironmentsClient, agent *cxpb.Agent, environmentName string) error {
 	ctx := context.Background()
 
-	environment, err := GetEnvironmentIdByName(environmentClient, agent.GetName(), environmentName)
+	environment, err := GetEnvironmentIDByName(environmentClient, agent.GetName(), environmentName)
 	if err != nil {
 		return err
 	}
@@ -156,7 +157,8 @@ func DeleteEnvironment(environmentClient *cx.EnvironmentsClient, agent *cxpb.Age
 	return environmentClient.DeleteEnvironment(ctx, reqDeleteEnvironment)
 }
 
-func GetEnvironmentIdByName(environmentClient *cx.EnvironmentsClient, agentID string, environmentName string) (*cxpb.Environment, error) {
+// GetEnvironmentIDByName returns the environment that has the given display name.
+func GetEnvironmentIDByName(environmentClient *cx.EnvironmentsClient, agentID string, environmentName string) (*cxpb.Environment, error) {
 	ctx := context.Background()
 
 	reqList := &cxpb.ListEnvironmentsRequest{
@@ -179,6 +181,8 @@ func GetEnvironmentIdByName(environmentClient *cx.EnvironmentsClient, agentID st
 	return nil, errors.New("environment not found")
 }
 
+// UpdateWebhookConfig sets the webhook as an override in the webhook configuration of the
+// environment and returns the update time of the environment.
 func UpdateWebhookConfig(environmentClient *cx.EnvironmentsClient, environment *cxpb.Environment, webhook *cxpb.Webhook) (string, error) {
 	ctx := context.Background()
 
@@ -212,6 +216,7 @@ func UpdateWebhookConfig(environmentClient *cx.EnvironmentsClient, environment *
 	return resp.GetUpdateTime().String(), err
 }
 
+// RunContinuousTest runs the continuous tests of the environment and waits for their result.
 func RunContinuousTest(environmentClient *cx.EnvironmentsClient, env *cxpb.Environment) (*cxpb.ContinuousTestResult, error) {
 	ctx := context.Background()
 

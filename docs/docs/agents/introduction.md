@@ -39,6 +39,22 @@ An agent can be exported as a `blob` or a `json-package` file. Right now the Dia
 
 The `cxcli` has a command that allows you to export your agent. You can find a more detailed explanation [here](/agents/export)
 
+## List
+
+The `cxcli` has a command that lists the agents of a project. You can find a more detailed explanation [here](/agents/list)
+
+## Get
+
+The `cxcli` has a command that shows all the information of an agent. You can find a more detailed explanation [here](/agents/get)
+
+## Validate
+
+The `cxcli` has a command that validates an agent and shows what is wrong with it. You can find a more detailed explanation [here](/agents/validate)
+
+## Generative settings
+
+The `cxcli` has commands to read and update the generative settings of an agent. You can find a more detailed explanation [here](/agents/generative-settings)
+
 ## Useful Links
 
 If you want to see the full usage of the `cxcli agent` command, please refer to this [page](/cmd/cxcli_agent).

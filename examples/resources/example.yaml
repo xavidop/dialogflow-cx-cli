@@ -1,0 +1,11 @@
+displayName: Order status
+description: The customer asks for the status of an order.
+languageCode: en
+conversationState: OUTPUT_STATE_OK
+actions:
+  - userUtterance:
+      text: Where is my order 1234?
+  - agentUtterance:
+      text: Your order 1234 is on its way and arrives tomorrow.
+playbookOutput:
+  executionSummary: The customer got the status of the order.

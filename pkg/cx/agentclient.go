@@ -14,37 +14,37 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateAgentRESTClient(locationId string) (*cx.AgentsClient, error) {
+// CreateAgentRESTClient creates a client for the agents service that calls the API over REST.
+func CreateAgentRESTClient(locationID string) (*cx.AgentsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewAgentsRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewAgentsRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewAgentsRESTClient(ctx, endpoint)
 }
 
-func CreateAgentGRPCClient(locationId string) (*cx.AgentsClient, error) {
+// CreateAgentGRPCClient creates a client for the agents service that calls the API over gRPC.
+func CreateAgentGRPCClient(locationID string) (*cx.AgentsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewAgentsClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewAgentsClient(ctx, endpoint)
 	}
+	return cx.NewAgentsClient(ctx, endpoint)
 }
 
-func GetAgentIdByName(agentClient *cx.AgentsClient, agentName string, projectId string, locationId string) (*cxpb.Agent, error) {
+// GetAgentIDByName returns the agent that has the given display name.
+func GetAgentIDByName(agentClient *cx.AgentsClient, agentName string, projectID string, locationID string) (*cxpb.Agent, error) {
 	ctx := context.Background()
 
-	parentPath := fmt.Sprintf("projects/%s/locations/%s", projectId, locationId)
+	parentPath := fmt.Sprintf("projects/%s/locations/%s", projectID, locationID)
 
 	reqAgentList := &cxpb.ListAgentsRequest{
 		Parent: parentPath,
@@ -66,7 +66,8 @@ func GetAgentIdByName(agentClient *cx.AgentsClient, agentName string, projectId 
 	return nil, errors.New("agent not found")
 }
 
-func ExportAgentById(agentClient *cx.AgentsClient, agentId, exportFormat string) (*cxpb.ExportAgentResponse, error) {
+// ExportAgentByID exports the agent with the given resource name in the given format.
+func ExportAgentByID(agentClient *cx.AgentsClient, agentID, exportFormat string) (*cxpb.ExportAgentResponse, error) {
 	ctx := context.Background()
 
 	var format cxpb.ExportAgentRequest_DataFormat
@@ -80,7 +81,7 @@ func ExportAgentById(agentClient *cx.AgentsClient, agentId, exportFormat string)
 	}
 
 	reqAgentExport := &cxpb.ExportAgentRequest{
-		Name:       agentId,
+		Name:       agentID,
 		DataFormat: format,
 	}
 
@@ -90,14 +91,15 @@ func ExportAgentById(agentClient *cx.AgentsClient, agentId, exportFormat string)
 	}
 
 	return longRunningOperation.Wait(ctx)
-
 }
 
-func RestoreAgentById(agentClient *cx.AgentsClient, agentId string, agentContent []byte) error {
+// RestoreAgentByID restores the agent with the given resource name from the content of an
+// exported agent.
+func RestoreAgentByID(agentClient *cx.AgentsClient, agentID string, agentContent []byte) error {
 	ctx := context.Background()
 
 	reqAgentRestore := &cxpb.RestoreAgentRequest{
-		Name: agentId,
+		Name: agentID,
 		Agent: &cxpb.RestoreAgentRequest_AgentContent{
 			AgentContent: agentContent,
 		},
@@ -109,9 +111,9 @@ func RestoreAgentById(agentClient *cx.AgentsClient, agentId string, agentContent
 	}
 
 	return longRunningOperation.Wait(ctx)
-
 }
 
+// CreateAgent creates an agent.
 func CreateAgent(agentClient *cx.AgentsClient, agentName, locationID, projectID string, createInput *types.CreateUpdateAgent) (*cxpb.Agent, error) {
 	ctx := context.Background()
 	parentPath := fmt.Sprintf("projects/%s/locations/%s", projectID, locationID)
@@ -171,11 +173,12 @@ func CreateAgent(agentClient *cx.AgentsClient, agentName, locationID, projectID 
 	return agentClient.CreateAgent(ctx, reqCreateAgent)
 }
 
+// UpdateAgent updates an agent.
 func UpdateAgent(agentClient *cx.AgentsClient, agentName, locationID, projectID string, updateInput *types.CreateUpdateAgent) (*cxpb.Agent, error) {
 	ctx := context.Background()
 	paths := []string{}
 
-	agent, err := GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return nil, err
 	}
@@ -244,10 +247,11 @@ func UpdateAgent(agentClient *cx.AgentsClient, agentName, locationID, projectID 
 	return agentClient.UpdateAgent(ctx, reqUpdateAgent)
 }
 
-func DeleteAgent(agentClient *cx.AgentsClient, agentName, projectId, locationId string) error {
+// DeleteAgent deletes an agent.
+func DeleteAgent(agentClient *cx.AgentsClient, agentName, projectID, locationID string) error {
 	ctx := context.Background()
 
-	agent, err := GetAgentIdByName(agentClient, agentName, projectId, locationId)
+	agent, err := GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

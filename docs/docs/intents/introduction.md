@@ -34,6 +34,22 @@ The `cxcli` has a command that allows you to update an intent. You can find a mo
 The `cxcli` has a command that allows you to delete your intents. You can find a more detailed explanation [here](/intents/delete)
 
 
+## List
+
+The `cxcli` has a command that lists the intents of an agent. You can find a more detailed explanation [here](/intents/list)
+
+## Get
+
+The `cxcli` has a command that shows all the information of an intent. You can find a more detailed explanation [here](/intents/get)
+
+## Export
+
+The `cxcli` has a command that exports the intents of an agent to a file or to Cloud Storage. You can find a more detailed explanation [here](/intents/export)
+
+## Import
+
+The `cxcli` has a command that imports intents into an agent. You can find a more detailed explanation [here](/intents/import)
+
 ## Useful Links
 
 If you want to see the full usage of the `cxcli intents` command, please refer to this [page](/cmd/cxcli_intent).

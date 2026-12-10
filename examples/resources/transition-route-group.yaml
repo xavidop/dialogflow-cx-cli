@@ -1,0 +1,8 @@
+displayName: Common Routes
+transitionRoutes:
+  - condition: $session.params.cancelled = true
+    triggerFulfillment:
+      messages:
+        - text:
+            text:
+              - Okay, I have cancelled that for you.

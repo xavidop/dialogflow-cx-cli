@@ -11,10 +11,11 @@ import (
 	"google.golang.org/api/option"
 )
 
+// CreateSTTClient creates a client for the Speech-to-Text API.
 func CreateSTTClient() (*speechtotext.Client, error) {
 	ctx := context.Background()
 
-	credentials := option.WithCredentialsFile(global.Credentials)
+	credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 
 	client, err := speechtotext.NewClient(ctx, credentials)
 	if err != nil {
@@ -22,9 +23,9 @@ func CreateSTTClient() (*speechtotext.Client, error) {
 	}
 
 	return client, nil
-
 }
 
+// ExecuteRecognition sends the input audio file to the Speech-to-Text API and returns its response.
 func ExecuteRecognition(sttClient *speechtotext.Client, input string, locale string) (*tspeechtotextpb.RecognizeResponse, error) {
 	ctx := context.Background()
 
@@ -44,5 +45,4 @@ func ExecuteRecognition(sttClient *speechtotext.Client, input string, locale str
 		},
 	}
 	return sttClient.Recognize(ctx, req)
-
 }

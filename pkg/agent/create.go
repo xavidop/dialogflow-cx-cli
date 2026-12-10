@@ -1,3 +1,5 @@
+// Package agent implements the actions of the cxcli agent commands that are
+// driven by flags.
 package agent
 
 import (
@@ -6,8 +8,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Create creates an agent.
 func Create(agentName, locationID, projectID string, createInput *types.CreateUpdateAgent) error {
-
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err

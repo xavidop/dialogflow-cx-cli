@@ -1,0 +1,7 @@
+name: projects/test-cx-346408/locations/us-central1/agents/40278ea0-c0fc-4d9a-a4d4-caa68d86295f/sessions/my-session/entityTypes/55f56aeb-be30-40a2-8bd6-cbbd6b9cc041
+entityOverrideMode: ENTITY_OVERRIDE_MODE_SUPPLEMENT
+entities:
+  - value: express
+    synonyms:
+      - express
+      - next day

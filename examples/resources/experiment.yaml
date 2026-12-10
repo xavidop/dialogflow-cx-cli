@@ -1,0 +1,11 @@
+displayName: New greeting
+description: Compares the new greeting with the current one.
+definition:
+  versionVariants:
+    variants:
+      - version: projects/test-cx-346408/locations/us-central1/agents/40278ea0-c0fc-4d9a-a4d4-caa68d86295f/flows/00000000-0000-0000-0000-000000000000/versions/1
+        trafficAllocation: 0.5
+        isControlGroup: true
+      - version: projects/test-cx-346408/locations/us-central1/agents/40278ea0-c0fc-4d9a-a4d4-caa68d86295f/flows/00000000-0000-0000-0000-000000000000/versions/2
+        trafficAllocation: 0.5
+experimentLength: 1209600s

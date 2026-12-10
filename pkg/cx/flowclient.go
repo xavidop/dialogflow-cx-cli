@@ -13,34 +13,34 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateFlowRESTClient(locationId string) (*cx.FlowsClient, error) {
+// CreateFlowRESTClient creates a client for the flows service that calls the API over REST.
+func CreateFlowRESTClient(locationID string) (*cx.FlowsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewFlowsRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewFlowsRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewFlowsRESTClient(ctx, endpoint)
 }
 
-func CreateFlowGRPCClient(locationId string) (*cx.FlowsClient, error) {
+// CreateFlowGRPCClient creates a client for the flows service that calls the API over gRPC.
+func CreateFlowGRPCClient(locationID string) (*cx.FlowsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewFlowsClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewFlowsClient(ctx, endpoint)
 	}
-
+	return cx.NewFlowsClient(ctx, endpoint)
 }
 
+// GetNluModelType converts the name of an NLU model type, "advanced" or "standard", to its API
+// value.
 func GetNluModelType(nluModelType string) cxpb.NluSettings_ModelType {
 	switch nluModelType {
 	case "advanced":
@@ -52,6 +52,8 @@ func GetNluModelType(nluModelType string) cxpb.NluSettings_ModelType {
 	}
 }
 
+// GetNluModelTrainingMode converts the name of an NLU training mode, "manual" or "automatic", to its
+// API value.
 func GetNluModelTrainingMode(nluModelTrainingMode string) cxpb.NluSettings_ModelTrainingMode {
 	switch nluModelTrainingMode {
 	case "manual":
@@ -63,11 +65,12 @@ func GetNluModelTrainingMode(nluModelTrainingMode string) cxpb.NluSettings_Model
 	}
 }
 
-func CreateFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, description, localeId, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) (*cxpb.Flow, error) {
+// CreateFlow creates a flow.
+func CreateFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, description, localeID, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) (*cxpb.Flow, error) {
 	ctx := context.Background()
 	localeToUse := agent.GetDefaultLanguageCode()
-	if localeId != "" {
-		localeToUse = localeId
+	if localeID != "" {
+		localeToUse = localeID
 	}
 
 	nluClassificationThresholdFloat, err := utils.ParseFloat(nluClassificationThreshold)
@@ -92,16 +95,17 @@ func CreateFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, descrip
 	return flowClient.CreateFlow(ctx, reqCreateFlow)
 }
 
-func UpdateFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, description, localeId, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) (*cxpb.Flow, error) {
+// UpdateFlow updates a flow.
+func UpdateFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, description, localeID, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) (*cxpb.Flow, error) {
 	ctx := context.Background()
 	paths := []string{}
 
 	localeToUse := agent.GetDefaultLanguageCode()
-	if localeId != "" {
-		localeToUse = localeId
+	if localeID != "" {
+		localeToUse = localeID
 	}
 
-	flow, err := GetFlowIdByName(flowClient, agent, flowName)
+	flow, err := GetFlowIDByName(flowClient, agent, flowName)
 	if err != nil {
 		return nil, err
 	}
@@ -140,10 +144,11 @@ func UpdateFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, descrip
 	return flowClient.UpdateFlow(ctx, reqUpdateFlow)
 }
 
+// DeleteFlow deletes a flow.
 func DeleteFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName string) error {
 	ctx := context.Background()
 
-	flow, err := GetFlowIdByName(flowClient, agent, flowName)
+	flow, err := GetFlowIDByName(flowClient, agent, flowName)
 	if err != nil {
 		return err
 	}
@@ -154,6 +159,7 @@ func DeleteFlow(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName string) 
 	return flowClient.DeleteFlow(ctx, reqDeleteFlow)
 }
 
+// TrainAll trains every flow of the agent.
 func TrainAll(flowClient *cx.FlowsClient, agent *cxpb.Agent) error {
 	ctx := context.Background()
 
@@ -174,21 +180,22 @@ func TrainAll(flowClient *cx.FlowsClient, agent *cxpb.Agent) error {
 	}
 
 	return nil
-
 }
 
-func Train(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, flowId string) error {
+// Train trains a flow of the agent. The flow is looked up by its display name when
+// flowID is empty.
+func Train(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, flowID string) error {
 	ctx := context.Background()
-	if flowId == "" {
-		flow, err := GetFlowIdByName(flowClient, agent, flowName)
+	if flowID == "" {
+		flow, err := GetFlowIDByName(flowClient, agent, flowName)
 		if err != nil {
 			return err
 		}
-		flowId = flow.GetName()
+		flowID = flow.GetName()
 	}
 
 	reqTrainFlow := &cxpb.TrainFlowRequest{
-		Name: flowId,
+		Name: flowID,
 	}
 	op, err := flowClient.TrainFlow(ctx, reqTrainFlow)
 	if err != nil {
@@ -196,10 +203,10 @@ func Train(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName, flowId strin
 	}
 
 	return op.Wait(ctx)
-
 }
 
-func GetFlowIdByName(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName string) (*cxpb.Flow, error) {
+// GetFlowIDByName returns the flow that has the given display name.
+func GetFlowIDByName(flowClient *cx.FlowsClient, agent *cxpb.Agent, flowName string) (*cxpb.Flow, error) {
 	ctx := context.Background()
 
 	reqList := &cxpb.ListFlowsRequest{

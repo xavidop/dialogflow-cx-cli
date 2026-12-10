@@ -5,11 +5,11 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// ExecutePipeline runs the continuous tests of an environment and logs their
+// result.
 func ExecutePipeline(envName string, locationID string, projectID string, agentName string) error {
-
 	if global.Output != "json" {
 		global.Log.Infof("Executing cicd for environment %s", envName)
-
 	}
 
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
@@ -18,7 +18,7 @@ func ExecutePipeline(envName string, locationID string, projectID string, agentN
 	}
 	defer agentClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
@@ -29,7 +29,7 @@ func ExecutePipeline(envName string, locationID string, projectID string, agentN
 	}
 	defer environmentClient.Close()
 
-	env, err := cxpkg.GetEnvironmentIdByName(environmentClient, agent.GetName(), envName)
+	env, err := cxpkg.GetEnvironmentIDByName(environmentClient, agent.GetName(), envName)
 	if err != nil {
 		return err
 	}

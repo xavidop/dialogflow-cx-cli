@@ -1,3 +1,5 @@
+// Package webhook implements the actions of the cxcli webhook commands that are
+// driven by flags.
 package webhook
 
 import (
@@ -5,6 +7,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Create creates a webhook.
 func Create(name, url, locationID, projectID, agentName, environment, flexible, requestBody, parametersMapping string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -18,7 +21,7 @@ func Create(name, url, locationID, projectID, agentName, environment, flexible, 
 	}
 	defer webhookClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
@@ -35,7 +38,7 @@ func Create(name, url, locationID, projectID, agentName, environment, flexible, 
 		}
 		defer environmentClient.Close()
 
-		env, err := cxpkg.GetEnvironmentIdByName(environmentClient, agent.GetName(), environment)
+		env, err := cxpkg.GetEnvironmentIDByName(environmentClient, agent.GetName(), environment)
 		if err != nil {
 			return err
 		}

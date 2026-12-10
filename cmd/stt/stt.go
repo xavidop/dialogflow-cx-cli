@@ -1,3 +1,4 @@
+// Package stt defines the cxcli stt commands.
 package stt
 
 import (
@@ -12,19 +13,20 @@ var sttCmd = &cobra.Command{
 	Use:     "stt",
 	Aliases: []string{"stt", "speech-to-text"},
 	Short:   "Actions on speech-to-text commands",
-	Run: func(cmd *cobra.Command, args []string) {
+	Run: func(cmd *cobra.Command, _ []string) {
 		if err := cmd.Help(); err != nil {
 			os.Exit(1)
 		}
 		os.Exit(0)
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
+// Register adds the commands of this package to rootCmd.
 func Register(rootCmd *cobra.Command) {
 	rootCmd.AddCommand(sttCmd)
 }

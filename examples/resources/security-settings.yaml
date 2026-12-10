@@ -1,0 +1,7 @@
+displayName: Redact conversations
+redactionStrategy: REDACT_WITH_SERVICE
+redactionScope: REDACT_DISK_STORAGE
+inspectTemplate: projects/test-cx-346408/locations/us-central1/inspectTemplates/my-template
+retentionWindowDays: 30
+purgeDataTypes:
+  - DIALOGFLOW_HISTORY

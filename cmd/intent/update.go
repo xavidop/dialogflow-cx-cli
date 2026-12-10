@@ -20,20 +20,20 @@ var updateCmd = &cobra.Command{
 		locationID, _ := cmd.Flags().GetString("location-id")
 		projectID, _ := cmd.Flags().GetString("project-id")
 		agentName, _ := cmd.Flags().GetString("agent-name")
-		localeId, _ := cmd.Flags().GetString("locale")
+		localeID, _ := cmd.Flags().GetString("locale")
 		trainingPhrases, _ := cmd.Flags().GetStringSlice("training-phrases")
 		description, _ := cmd.Flags().GetString("description")
 		intentName := args[0]
 
-		if err := intent.Update(intentName, description, locationID, projectID, agentName, localeId, trainingPhrases); err != nil {
+		if err := intent.Update(intentName, description, locationID, projectID, agentName, localeID, trainingPhrases); err != nil {
 			global.Log.Errorf("%s", err.Error())
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
@@ -58,5 +58,4 @@ func init() {
 	updateCmd.Flags().StringP("locale", "e", "", "Locale of the intent. Default: agent locale (optional)")
 	updateCmd.Flags().StringP("description", "d", "", "Description for this intent (optional)")
 	updateCmd.Flags().StringSliceP("training-phrases", "t", []string{}, "List of the training phrases for this intent, comma separated. Entities, add @entity-type to the word: word@entity-type in the training phrase. Example: hello,hi how are you today@sys.date,morning!. (Optional)")
-
 }

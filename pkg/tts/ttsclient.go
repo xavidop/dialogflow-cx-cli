@@ -9,10 +9,11 @@ import (
 	"google.golang.org/api/option"
 )
 
+// CreateTTSClient creates a client for the Text-to-Speech API.
 func CreateTTSClient() (*texttospeech.Client, error) {
 	ctx := context.Background()
 
-	credentials := option.WithCredentialsFile(global.Credentials)
+	credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 
 	client, err := texttospeech.NewClient(ctx, credentials)
 	if err != nil {
@@ -20,9 +21,9 @@ func CreateTTSClient() (*texttospeech.Client, error) {
 	}
 
 	return client, nil
-
 }
 
+// ExecuteSynthesize sends the input text to the Text-to-Speech API and returns its response.
 func ExecuteSynthesize(ttsClient *texttospeech.Client, input string, locale string) (*texttospeechpb.SynthesizeSpeechResponse, error) {
 	ctx := context.Background()
 
@@ -42,5 +43,4 @@ func ExecuteSynthesize(ttsClient *texttospeech.Client, input string, locale stri
 	}
 
 	return ttsClient.SynthesizeSpeech(ctx, &req)
-
 }

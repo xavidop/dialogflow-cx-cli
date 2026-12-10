@@ -5,6 +5,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Update updates a flow version.
 func Update(name, description, startFlowName, locationID, projectID, agentName string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -18,7 +19,7 @@ func Update(name, description, startFlowName, locationID, projectID, agentName s
 	}
 	defer versionClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
@@ -29,7 +30,7 @@ func Update(name, description, startFlowName, locationID, projectID, agentName s
 	}
 	defer flowClient.Close()
 
-	flow, err := cxpkg.GetFlowIdByName(flowClient, agent, startFlowName)
+	flow, err := cxpkg.GetFlowIDByName(flowClient, agent, startFlowName)
 	if err != nil {
 		return err
 	}
