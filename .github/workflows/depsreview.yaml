@@ -11,4 +11,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/dependency-review-action@v5
         with:
-          allow-licenses: BSD-2-Clause, BSD-3-Clause, MIT, Apache-2.0, MPL-2.0
+          # ISC is the license of github.com/coder/websocket, which Genkit uses.
+          # The LicenseRef is the patent grant that the golang.org/x modules
+          # ship next to their BSD-3-Clause license.
+          allow-licenses: BSD-2-Clause, BSD-3-Clause, MIT, Apache-2.0, MPL-2.0, ISC, LicenseRef-scancode-google-patent-license-golang
