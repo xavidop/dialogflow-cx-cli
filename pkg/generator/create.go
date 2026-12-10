@@ -1,3 +1,5 @@
+// Package generator implements the actions of the cxcli generator commands that are
+// driven by flags.
 package generator
 
 import (
@@ -5,6 +7,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Create creates a generator.
 func Create(name, locationID, projectID, agentName, prompt, localeID string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -18,7 +21,7 @@ func Create(name, locationID, projectID, agentName, prompt, localeID string) err
 	}
 	defer generatorClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

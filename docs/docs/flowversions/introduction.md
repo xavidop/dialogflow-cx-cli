@@ -26,6 +26,22 @@ The `cxcli` has a command that allows you to update a flow versions. You can fin
 The `cxcli` has a command that allows you to delete your flow versions. You can find a more detailed explanation [here](/flowversions/delete).
 
 
+## List
+
+The `cxcli` has a command that lists the versions of a flow. You can find a more detailed explanation [here](/flowversions/list)
+
+## Get
+
+The `cxcli` has a command that shows all the information of a flow version. You can find a more detailed explanation [here](/flowversions/get)
+
+## Load
+
+The `cxcli` has a command that loads a version into the draft of its flow. You can find a more detailed explanation [here](/flowversions/load)
+
+## Compare
+
+The `cxcli` has a command that compares two versions of a flow. You can find a more detailed explanation [here](/flowversions/compare)
+
 ## Useful Links
 
 If you want to see the full usage of the `cxcli flow-version` command, please refer to this [page](/cmd/cxcli_flow-version).

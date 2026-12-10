@@ -26,8 +26,7 @@ func newSchemaCmd() *schemaCmd {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
-
+		RunE: func(_ *cobra.Command, _ []string) error {
 			if err := generateProfilenluSchema(root.output); err != nil {
 				return err
 			}

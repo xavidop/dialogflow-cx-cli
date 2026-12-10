@@ -1,3 +1,5 @@
+// Package dialog implements an interactive conversation with an agent in the
+// terminal.
 package dialog
 
 import (
@@ -13,7 +15,8 @@ import (
 	terminal "golang.org/x/term"
 )
 
-func Dialog(locationID, projectID, agentName, localeId string) error {
+// Dialog starts an interactive conversation with an agent in the terminal.
+func Dialog(locationID, projectID, agentName, localeID string) error {
 	global.Log.Infof("Please press Ctrl+C whenever you want to stop the interaction.\n")
 
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
@@ -22,14 +25,14 @@ func Dialog(locationID, projectID, agentName, localeId string) error {
 	}
 	defer agentClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
 	localeToUse := agent.GetDefaultLanguageCode()
-	if localeId != "" {
-		localeToUse = localeId
+	if localeID != "" {
+		localeToUse = localeID
 	}
 
 	sessionsClient, err := cxpkg.CreateSessionRESTClient(locationID)
@@ -38,17 +41,16 @@ func Dialog(locationID, projectID, agentName, localeId string) error {
 	}
 	defer sessionsClient.Close()
 
-	sessionId := uuid.NewString()
+	sessionID := uuid.NewString()
 
-	if err := chat(sessionsClient, agent, localeToUse, sessionId); err != nil {
+	if err := chat(sessionsClient, agent, localeToUse, sessionID); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-func chat(sessionsClient *cx.SessionsClient, agent *cxpb.Agent, locale, sessionId string) error {
-
+func chat(sessionsClient *cx.SessionsClient, agent *cxpb.Agent, locale, sessionID string) error {
 	if !terminal.IsTerminal(0) || !terminal.IsTerminal(1) {
 		return fmt.Errorf("stdin/stdout should be terminal")
 	}
@@ -77,7 +79,7 @@ func chat(sessionsClient *cx.SessionsClient, agent *cxpb.Agent, locale, sessionI
 		if line == "" {
 			continue
 		}
-		response, _ := cxpkg.DetectIntentFromText(sessionsClient, agent, locale, line, sessionId)
+		response, _ := cxpkg.DetectIntentFromText(sessionsClient, agent, locale, line, sessionID)
 
 		for _, message := range response.GetQueryResult().GetResponseMessages() {
 			if message.GetEndInteraction() != nil {
@@ -85,7 +87,6 @@ func chat(sessionsClient *cx.SessionsClient, agent *cxpb.Agent, locale, sessionI
 			}
 
 			for _, txtToShow := range message.GetText().GetText() {
-
 				fmt.Fprintln(term, rePrefix, txtToShow)
 			}
 

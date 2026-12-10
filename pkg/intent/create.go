@@ -1,3 +1,5 @@
+// Package intent implements the actions of the cxcli intent commands that are
+// driven by flags.
 package intent
 
 import (
@@ -5,8 +7,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
-func Create(intentName, description, locationID, projectID, agentName, localeId string, trainingPhrases []string) error {
-
+// Create creates an intent.
+func Create(intentName, description, locationID, projectID, agentName, localeID string, trainingPhrases []string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -25,12 +27,12 @@ func Create(intentName, description, locationID, projectID, agentName, localeId 
 	}
 	defer entityTypeClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
-	intent, err := cxpkg.CreateIntent(intentClient, agent, intentName, description, localeId, trainingPhrases, entityTypeClient)
+	intent, err := cxpkg.CreateIntent(intentClient, agent, intentName, description, localeID, trainingPhrases, entityTypeClient)
 	if err != nil {
 		return err
 	}

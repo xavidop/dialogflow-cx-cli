@@ -1,0 +1,5 @@
+languageCode: en
+generativeSafetySettings:
+  bannedPhrases:
+    - text: competitor
+      languageCode: en

@@ -14,21 +14,20 @@ var dialogCmd = &cobra.Command{
 	Use:     "dialog",
 	Aliases: []string{"d"},
 	Short:   "Test your CX Agent interactively directly from your terminal",
-	Run: func(cmd *cobra.Command, args []string) {
-
+	Run: func(cmd *cobra.Command, _ []string) {
 		locationID, _ := cmd.Flags().GetString("location-id")
 		projectID, _ := cmd.Flags().GetString("project-id")
 		agentName, _ := cmd.Flags().GetString("agent-name")
-		localeId, _ := cmd.Flags().GetString("locale")
-		if err := dialog.Dialog(locationID, projectID, agentName, localeId); err != nil {
+		localeID, _ := cmd.Flags().GetString("locale")
+		if err := dialog.Dialog(locationID, projectID, agentName, localeID); err != nil {
 			global.Log.Errorf("%s", err.Error())
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 

@@ -5,8 +5,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Train trains a flow of an agent.
 func Train(flowName, locationID, projectID, agentName string) error {
-
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -19,7 +19,7 @@ func Train(flowName, locationID, projectID, agentName string) error {
 	}
 	defer flowClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

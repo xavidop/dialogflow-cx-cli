@@ -32,10 +32,10 @@ var restoreCmd = &cobra.Command{
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
@@ -53,5 +53,4 @@ func init() {
 		os.Exit(1)
 	}
 	restoreCmd.Flags().StringP("input", "i", "agent.blob", "Input file name. Default: agent.blob (optional)")
-
 }

@@ -1,6 +1,8 @@
+// Package profilenlu runs the suites of the NLU profiler.
 package profilenlu
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 	"strings"
@@ -9,7 +11,6 @@ import (
 	"cloud.google.com/go/dialogflow/cx/apiv3beta1/cxpb"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
-	"github.com/tmc/langchaingo/llms/vertexai"
 	"github.com/xavidop/dialogflow-cx-cli/internal/global"
 	types "github.com/xavidop/dialogflow-cx-cli/internal/types/profilenlu"
 	"github.com/xavidop/dialogflow-cx-cli/internal/utils"
@@ -18,8 +19,8 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
+// ExecuteSuite runs every test of an NLU profiler suite file.
 func ExecuteSuite(suiteFile string) error {
-
 	var errstrings []string
 
 	suite, err := types.NewSuite(suiteFile)
@@ -33,12 +34,9 @@ func ExecuteSuite(suiteFile string) error {
 	}
 	defer agentClient.Close()
 
-	palmTextClient, err := vertexaipkg.CreatePalmClient(suite.ProjectID)
-	if err != nil {
-		return err
-	}
+	textGenerator := vertexaipkg.NewTextGenerator(suite.ProjectID)
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, suite.AgentName, suite.ProjectID, suite.LocationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, suite.AgentName, suite.ProjectID, suite.LocationID)
 	if err != nil {
 		return err
 	}
@@ -50,7 +48,7 @@ func ExecuteSuite(suiteFile string) error {
 	defer sessionsClient.Close()
 
 	global.Log.Infof("Running suite: %s", suite.Name)
-	sessionId := uuid.NewString()
+	sessionID := uuid.NewString()
 
 	for _, testInfo := range suite.Tests {
 
@@ -68,7 +66,7 @@ func ExecuteSuite(suiteFile string) error {
 
 			checkTypeLog := checkLog.WithField("input", check.Input.Type)
 
-			response, err := getResponse(sessionsClient, palmTextClient, agent, test, check, testInfo, sessionId, checkTypeLog)
+			response, err := getResponse(sessionsClient, textGenerator, agent, test, check, testInfo, sessionID, checkTypeLog)
 			if err != nil {
 				return err
 			}
@@ -130,17 +128,14 @@ func ExecuteSuite(suiteFile string) error {
 
 	if len(errstrings) > 0 {
 		return fmt.Errorf("there are %d errors in total", len(errstrings))
-	} else {
-		return nil
 	}
-
+	return nil
 }
 
-func getResponse(sessionsClient *cx.SessionsClient, palmTextClient *vertexai.LLM, agent *cxpb.Agent, test *types.Test, check *types.Check, testInfo *types.Tests, sessionId string, log *logrus.Entry) (*cxpb.DetectIntentResponse, error) {
-
+func getResponse(sessionsClient *cx.SessionsClient, textGenerator *vertexaipkg.TextGenerator, agent *cxpb.Agent, test *types.Test, check *types.Check, testInfo *types.Tests, sessionID string, log *logrus.Entry) (*cxpb.DetectIntentResponse, error) {
 	switch check.Input.Type {
 	case "prompt":
-		textGenerated, err := vertexaipkg.GenerateText(palmTextClient, check.Input.Prompt)
+		textGenerated, err := textGenerator.GenerateText(context.Background(), check.Input.Prompt)
 		if err != nil {
 			return nil, err
 		}
@@ -148,20 +143,19 @@ func getResponse(sessionsClient *cx.SessionsClient, palmTextClient *vertexai.LLM
 
 		log.Infof("User> %s (auto-generated from prompt: \"%s\")", textGenerated, check.Input.Prompt)
 
-		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, textGenerated, sessionId)
+		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, textGenerated, sessionID)
 	case "text":
 		log.Infof("User> %s", check.Input.Text)
 
-		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, check.Input.Text, sessionId)
+		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, check.Input.Text, sessionID)
 	case "audio":
 		log.Infof("User> %s", check.Input.Audio)
 
 		audioFile := utils.GetRelativeFilePathFromParentFile(testInfo.File, check.Input.Audio)
-		return cxpkg.DetectIntentFromAudio(sessionsClient, agent, test.LocaleID, audioFile, sessionId)
+		return cxpkg.DetectIntentFromAudio(sessionsClient, agent, test.LocaleID, audioFile, sessionID)
 	}
 
 	return nil, fmt.Errorf("option not \"%s\" accepted", check.Input.Type)
-
 }
 
 func extractDialogflowEntities(p *structpb.Value) (extractedEntity string) {

@@ -14,39 +14,38 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateIntentRESTClient(locationId string) (*cx.IntentsClient, error) {
+// CreateIntentRESTClient creates a client for the intents service that calls the API over REST.
+func CreateIntentRESTClient(locationID string) (*cx.IntentsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewIntentsRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewIntentsRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewIntentsRESTClient(ctx, endpoint)
 }
 
-func CreateIntentGRPCClient(locationId string) (*cx.IntentsClient, error) {
+// CreateIntentGRPCClient creates a client for the intents service that calls the API over gRPC.
+func CreateIntentGRPCClient(locationID string) (*cx.IntentsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewIntentsClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewIntentsClient(ctx, endpoint)
 	}
-
+	return cx.NewIntentsClient(ctx, endpoint)
 }
 
-func CreateIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName, description, localeId string, trainingPhrases []string, entityTypesClient *cx.EntityTypesClient) (*cxpb.Intent, error) {
+// CreateIntent creates an intent.
+func CreateIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName, description, localeID string, trainingPhrases []string, entityTypesClient *cx.EntityTypesClient) (*cxpb.Intent, error) {
 	ctx := context.Background()
 	localeToUse := agent.GetDefaultLanguageCode()
-	if localeId != "" {
-		localeToUse = localeId
+	if localeID != "" {
+		localeToUse = localeID
 	}
 
 	intentTrainingPhrases, intentTrainingParameters, err := CreateIntentTrainingPhrases(trainingPhrases, entityTypesClient, agent)
@@ -68,13 +67,14 @@ func CreateIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName,
 	return intentClient.CreateIntent(ctx, reqCreateIntent)
 }
 
-func UpdateIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName, description, localeId string, trainingPhrases []string, entityTypesClient *cx.EntityTypesClient) (*cxpb.Intent, error) {
+// UpdateIntent updates an intent.
+func UpdateIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName, description, localeID string, trainingPhrases []string, entityTypesClient *cx.EntityTypesClient) (*cxpb.Intent, error) {
 	ctx := context.Background()
 	paths := []string{}
 
 	localeToUse := agent.GetDefaultLanguageCode()
-	if localeId != "" {
-		localeToUse = localeId
+	if localeID != "" {
+		localeToUse = localeID
 	}
 
 	intentTrainingPhrases, intentTrainingParameters, err := CreateIntentTrainingPhrases(trainingPhrases, entityTypesClient, agent)
@@ -82,7 +82,7 @@ func UpdateIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName,
 		return nil, err
 	}
 
-	intent, err := GetIntentIdByName(intentClient, agent, intentName)
+	intent, err := GetIntentIDByName(intentClient, agent, intentName)
 	if err != nil {
 		return nil, err
 	}
@@ -113,6 +113,8 @@ func UpdateIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName,
 	return intentClient.UpdateIntent(ctx, reqUpdateIntent)
 }
 
+// CreateIntentTrainingPhrases builds the training phrases of an intent, and the intent parameters of the
+// entities they reference with "word@entity".
 func CreateIntentTrainingPhrases(trainingPhrases []string, entityTypesClient *cx.EntityTypesClient, agent *cxpb.Agent) ([]*cxpb.Intent_TrainingPhrase, []*cxpb.Intent_Parameter, error) {
 	intentTrainingPhrases := []*cxpb.Intent_TrainingPhrase{}
 	intentTrainingParameters := []*cxpb.Intent_Parameter{}
@@ -133,8 +135,7 @@ func CreateIntentTrainingPhrases(trainingPhrases []string, entityTypesClient *cx
 			for _, word := range strings.Split(trainingPhrase, " ") {
 				token := word
 				entity := ""
-				paramId := ""
-				entityType := ""
+				var paramID, entityType string
 				if strings.Contains(word, "@") {
 					token = strings.Split(word, "@")[0]
 					entity = strings.Split(word, "@")[1]
@@ -146,18 +147,18 @@ func CreateIntentTrainingPhrases(trainingPhrases []string, entityTypesClient *cx
 					// System entity
 					if strings.Contains(entity, "sys.") {
 						entityType = "projects/-/locations/-/agents/-/entityTypes/" + entity
-						paramId = strings.ReplaceAll(entity, "sys.", "")
+						paramID = strings.ReplaceAll(entity, "sys.", "")
 					} else {
 						// User created entity
-						paramId = entity
-						ent, err := GetEntityTypeIdByName(entityTypesClient, agent, entity)
+						paramID = entity
+						ent, err := GetEntityTypeIDByName(entityTypesClient, agent, entity)
 						if err != nil {
 							return nil, nil, err
 						}
 						entityType = ent.GetName()
 					}
 					intentParameter := &cxpb.Intent_Parameter{
-						Id:         paramId,
+						Id:         paramID,
 						EntityType: entityType,
 					}
 					intentTrainingParameters = append(intentTrainingParameters, intentParameter)
@@ -165,7 +166,7 @@ func CreateIntentTrainingPhrases(trainingPhrases []string, entityTypesClient *cx
 
 				intentTrainingPhrasePart := &cxpb.Intent_TrainingPhrase_Part{
 					Text:        token + " ",
-					ParameterId: paramId,
+					ParameterId: paramID,
 				}
 
 				intentTrainingPhraseParts = append(intentTrainingPhraseParts, intentTrainingPhrasePart)
@@ -190,10 +191,11 @@ func CreateIntentTrainingPhrases(trainingPhrases []string, entityTypesClient *cx
 	return intentTrainingPhrases, intentTrainingParameters, nil
 }
 
+// DeleteIntent deletes an intent.
 func DeleteIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName string) error {
 	ctx := context.Background()
 
-	intent, err := GetIntentIdByName(intentClient, agent, intentName)
+	intent, err := GetIntentIDByName(intentClient, agent, intentName)
 	if err != nil {
 		return err
 	}
@@ -204,7 +206,8 @@ func DeleteIntent(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName 
 	return intentClient.DeleteIntent(ctx, reqDeleteIntent)
 }
 
-func GetIntentIdByName(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName string) (*cxpb.Intent, error) {
+// GetIntentIDByName returns the intent that has the given display name.
+func GetIntentIDByName(intentClient *cx.IntentsClient, agent *cxpb.Agent, intentName string) (*cxpb.Intent, error) {
 	ctx := context.Background()
 
 	reqIntentList := &cxpb.ListIntentsRequest{
@@ -225,5 +228,4 @@ func GetIntentIdByName(intentClient *cx.IntentsClient, agent *cxpb.Agent, intent
 	}
 
 	return nil, errors.New("intent not found")
-
 }

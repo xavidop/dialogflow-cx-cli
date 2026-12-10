@@ -97,6 +97,7 @@ nav:
   - Overview:
       - Install: overview/install.md
       - Authentication: overview/authentication.md
+      - Working with resources: overview/resources.md
       - Roadmap: overview/roadmap.md
       - FAQ: overview/faq.md
   # - Continuous Integration: ci.md
@@ -123,63 +124,123 @@ nav:
         - Audio input: nluprofiler/examples/audio.md
   - Agents:
     - Introduction: agents/introduction.md
+    - List: agents/list.md
+    - Get: agents/get.md
     - Create: agents/create.md
     - Update: agents/update.md
     - Delete: agents/delete.md
     - Restore: agents/restore.md
     - Export: agents/export.md
+    - Validate: agents/validate.md
+    - Generative settings: agents/generative-settings.md
   - Intents:
     - Introduction: intents/introduction.md
+    - List: intents/list.md
+    - Get: intents/get.md
     - Create: intents/create.md
     - Update: intents/update.md
     - Delete: intents/delete.md
+    - Export: intents/export.md
+    - Import: intents/import.md
   - Entity Types:
     - Introduction: entitytypes/introduction.md
+    - List: entitytypes/list.md
+    - Get: entitytypes/get.md
     - Create: entitytypes/create.md
     - Update: entitytypes/update.md
     - Delete: entitytypes/delete.md
+    - Export: entitytypes/export.md
+    - Import: entitytypes/import.md
   - Flows:
     - Introduction: flows/introduction.md
+    - List: flows/list.md
+    - Get: flows/get.md
     - Create: flows/create.md
     - Update: flows/update.md
     - Delete: flows/delete.md
     - Train: flows/train.md
+    - Validate: flows/validate.md
+    - Export: flows/export.md
+    - Import: flows/import.md
   - Flow Versions:
     - Introduction: flowversions/introduction.md
+    - List: flowversions/list.md
+    - Get: flowversions/get.md
     - Create: flowversions/create.md
     - Update: flowversions/update.md
     - Delete: flowversions/delete.md
+    - Load: flowversions/load.md
+    - Compare: flowversions/compare.md
+  - Pages: pages.md
+  - Transition Route Groups: transitionroutegroups.md
   - Environments:
     - Introduction: environments/introduction.md
+    - List: environments/list.md
+    - Get: environments/get.md
     - Create: environments/create.md
     - Update: environments/update.md
     - Delete: environments/delete.md
+    - History: environments/history.md
+    - Deploy: environments/deploy.md
     - CI/CD: environments/cicd.md
+  - Experiments: experiments.md
+  - Test Cases: testcases.md
   - Generators:
     - Introduction: generators/introduction.md
+    - List: generators/list.md
+    - Get: generators/get.md
     - Create: generators/create.md
     - Update: generators/update.md
     - Delete: generators/delete.md
   - Webhooks:
     - Introduction: webhooks/introduction.md
+    - List: webhooks/list.md
+    - Get: webhooks/get.md
     - Create: webhooks/create.md
     - Update: webhooks/update.md
     - Delete: webhooks/delete.md
+  - Playbooks: playbooks.md
+  - Playbook Examples: examples.md
+  - Tools: tools.md
+  - Sessions: sessions.md
+  - Security Settings: securitysettings.md
+  - Conversation History: conversations.md
+  - Changelogs: changelogs.md
+  - Locations and Operations: locations.md
   - Text-to-speech: tts.md
   - Speech-to-text: stt.md
   - Command Line Usage:
       - cxcli: cmd/cxcli.md
       - cxcli dialog: cmd/cxcli_dialog.md
       - cxcli agent: cmd/cxcli_agent.md
-      - cxcli environment: cmd/cxcli_environment.md
       - cxcli intent: cmd/cxcli_intent.md
       - cxcli entity-type: cmd/cxcli_entity-type.md
-      - cxcli profile-nlu: cmd/cxcli_profile-nlu.md
-      - cxcli profile-conversation: cmd/cxcli_profile-conversation.md
       - cxcli flow: cmd/cxcli_flow.md
       - cxcli flow-version: cmd/cxcli_flow-version.md
+      - cxcli page: cmd/cxcli_page.md
+      - cxcli transition-route-group: cmd/cxcli_transition-route-group.md
+      - cxcli environment: cmd/cxcli_environment.md
+      - cxcli deployment: cmd/cxcli_deployment.md
+      - cxcli continuous-test-result: cmd/cxcli_continuous-test-result.md
+      - cxcli experiment: cmd/cxcli_experiment.md
+      - cxcli test-case: cmd/cxcli_test-case.md
+      - cxcli test-case-result: cmd/cxcli_test-case-result.md
       - cxcli generator: cmd/cxcli_generator.md
       - cxcli webhook: cmd/cxcli_webhook.md
+      - cxcli playbook: cmd/cxcli_playbook.md
+      - cxcli playbook-version: cmd/cxcli_playbook-version.md
+      - cxcli example: cmd/cxcli_example.md
+      - cxcli tool: cmd/cxcli_tool.md
+      - cxcli tool-version: cmd/cxcli_tool-version.md
+      - cxcli session: cmd/cxcli_session.md
+      - cxcli session-entity-type: cmd/cxcli_session-entity-type.md
+      - cxcli security-settings: cmd/cxcli_security-settings.md
+      - cxcli conversation: cmd/cxcli_conversation.md
+      - cxcli changelog: cmd/cxcli_changelog.md
+      - cxcli location: cmd/cxcli_location.md
+      - cxcli operation: cmd/cxcli_operation.md
+      - cxcli profile-nlu: cmd/cxcli_profile-nlu.md
+      - cxcli profile-conversation: cmd/cxcli_profile-conversation.md
       - cxcli stt: cmd/cxcli_stt.md
       - cxcli tts: cmd/cxcli_tts.md
       - cxcli jsonschema: cmd/cxcli_jsonschema.md

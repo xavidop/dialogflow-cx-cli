@@ -34,6 +34,14 @@ The `cxcli` has a command that allows you to update a generator. You can find a 
 
 The `cxcli` has a command that allows you to delete a generator. You can find a more detailed explanation [here](/generators/delete).
 
+## List
+
+The `cxcli` has a command that lists the generators of an agent. You can find a more detailed explanation [here](/generators/list)
+
+## Get
+
+The `cxcli` has a command that shows all the information of a generator. You can find a more detailed explanation [here](/generators/get)
+
 ## Useful Links
 
 If you want to see the full usage of the `cxcli generator` command, please refer to this [page](/cmd/cxcli_generator).

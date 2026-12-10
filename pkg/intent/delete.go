@@ -5,8 +5,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Delete deletes an intent.
 func Delete(intentName, locationID, projectID, agentName string) error {
-
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -19,7 +19,7 @@ func Delete(intentName, locationID, projectID, agentName string) error {
 	}
 	defer intentClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

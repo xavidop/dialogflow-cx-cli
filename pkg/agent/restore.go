@@ -7,15 +7,15 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Restore restores an agent from the input file of an exported agent.
 func Restore(locationID, projectID, agentName, input string) error {
-
 	agentClient, err := cxpkg.CreateAgentGRPCClient(locationID)
 	if err != nil {
 		return err
 	}
 	defer agentClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
@@ -25,7 +25,7 @@ func Restore(locationID, projectID, agentName, input string) error {
 		return err
 	}
 
-	err = cxpkg.RestoreAgentById(agentClient, agent.GetName(), content)
+	err = cxpkg.RestoreAgentByID(agentClient, agent.GetName(), content)
 	if err != nil {
 		return err
 	}

@@ -14,34 +14,33 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateWebhookRESTClient(locationId string) (*cx.WebhooksClient, error) {
+// CreateWebhookRESTClient creates a client for the webhooks service that calls the API over REST.
+func CreateWebhookRESTClient(locationID string) (*cx.WebhooksClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewWebhooksRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewWebhooksRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewWebhooksRESTClient(ctx, endpoint)
 }
 
-func CreateWebhookGRPCClient(locationId string) (*cx.WebhooksClient, error) {
+// CreateWebhookGRPCClient creates a client for the webhooks service that calls the API over gRPC.
+func CreateWebhookGRPCClient(locationID string) (*cx.WebhooksClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewWebhooksClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewWebhooksClient(ctx, endpoint)
 	}
-
+	return cx.NewWebhooksClient(ctx, endpoint)
 }
 
+// CreateWebhook creates a webhook.
 func CreateWebhook(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, url, name, flexible, requestBody, parametersMapping string) (*cxpb.Webhook, error) {
 	ctx := context.Background()
 	webhookType := cxpb.Webhook_GenericWebService_STANDARD
@@ -79,6 +78,7 @@ func CreateWebhook(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, url, nam
 	return webhookClient.CreateWebhook(ctx, reqCreateWebhook)
 }
 
+// ParseParametersMapping parses a comma-separated list of "key@value" pairs.
 func ParseParametersMapping(parametersMapping string) (map[string]string, error) {
 	parametersMappingMap := make(map[string]string)
 	if parametersMapping != "" {
@@ -95,10 +95,11 @@ func ParseParametersMapping(parametersMapping string) (map[string]string, error)
 	return parametersMappingMap, nil
 }
 
+// UpdateWebhook updates a webhook.
 func UpdateWebhook(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, url, name, flexible, requestBody, parametersMapping string) (*cxpb.Webhook, error) {
 	ctx := context.Background()
 
-	webhook, err := GetWebhookIdByName(webhookClient, agent, name)
+	webhook, err := GetWebhookIDByName(webhookClient, agent, name)
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +141,8 @@ func UpdateWebhook(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, url, nam
 	return webhookClient.UpdateWebhook(ctx, reqUpdateWebhook)
 }
 
-func GetWebhookIdByName(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, name string) (*cxpb.Webhook, error) {
+// GetWebhookIDByName returns the webhook that has the given display name.
+func GetWebhookIDByName(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, name string) (*cxpb.Webhook, error) {
 	ctx := context.Background()
 
 	reqWebhookList := &cxpb.ListWebhooksRequest{
@@ -161,13 +163,13 @@ func GetWebhookIdByName(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, nam
 	}
 
 	return nil, errors.New("webhook not found")
-
 }
 
+// DeleteWebhook deletes a webhook.
 func DeleteWebhook(webhookClient *cx.WebhooksClient, agent *cxpb.Agent, name, force string) error {
 	ctx := context.Background()
 
-	webhook, err := GetWebhookIdByName(webhookClient, agent, name)
+	webhook, err := GetWebhookIDByName(webhookClient, agent, name)
 	if err != nil {
 		return err
 	}

@@ -21,18 +21,18 @@ var createCmd = &cobra.Command{
 		projectID, _ := cmd.Flags().GetString("project-id")
 		agentName, _ := cmd.Flags().GetString("agent-name")
 		prompt, _ := cmd.Flags().GetString("prompt")
-		localeId, _ := cmd.Flags().GetString("locale")
+		localeID, _ := cmd.Flags().GetString("locale")
 		name := args[0]
 
-		if err := generator.Create(name, locationID, projectID, agentName, prompt, localeId); err != nil {
+		if err := generator.Create(name, locationID, projectID, agentName, prompt, localeID); err != nil {
 			global.Log.Errorf("%s", err.Error())
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 

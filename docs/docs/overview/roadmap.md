@@ -15,14 +15,17 @@ Shipped:
 * [x] Container image available for multiple architectures
 * [x] SBOM files created
 * [x] Artifacts uploaded, signed and available on GitHub
+* [x] Dialog from the terminal
+* [x] Full coverage of the Dialogflow CX API: every resource has its list, get, create, update and delete actions
+* [x] Flow import and export
+* [x] More Agent actions (validate, generative settings)
+* [x] Pages and Transition Route Groups actions
+* [x] Test Cases actions (export, import, run, run-all, coverage)
+* [x] Changelog actions (show)
+* [x] Experiment actions (start, stop)
+* [x] Playbooks, Playbook Examples and Tools actions
+* [x] Session actions (detect, match and fulfill intent)
 
 Coming soon:
 
 * [ ] Continuous integration support (GitHub Action, CircleCI, etc.)
-* [ ] Flow import and export
-* [ ] Dialog from the terminal
-* [ ] More Agent actions (validate)
-* [ ] Pages Action (crate, update, delete)
-* [ ] Test Cases actions (export, import, run, run-all)
-* [ ] Changelog actions (show)
-* [ ] Experiment Actions - TBD

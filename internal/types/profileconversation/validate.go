@@ -5,6 +5,13 @@ import (
 	"github.com/xavidop/dialogflow-cx-cli/internal/types/profileconversation/configurations"
 )
 
+// Validate is a validation of the response of the agent, with the settings of the
+// validation type it uses.
+//
+// The configuration keys are kebab-case, unlike the other keys of the test
+// files. They are part of the published file format, so they stay as they are.
+//
+//nolint:tagliatelle // published file format
 type Validate struct {
 	Type                            string                      `yaml:"type"`
 	Value                           string                      `yaml:"value"`

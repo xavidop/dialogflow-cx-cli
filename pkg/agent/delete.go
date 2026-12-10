@@ -5,8 +5,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Delete deletes an agent.
 func Delete(locationID, projectID, agentName string) error {
-
 	agentClient, err := cxpkg.CreateAgentGRPCClient(locationID)
 	if err != nil {
 		return err

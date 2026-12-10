@@ -14,34 +14,33 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateGeneratorRESTClient(locationId string) (*cx.GeneratorsClient, error) {
+// CreateGeneratorRESTClient creates a client for the generators service that calls the API over REST.
+func CreateGeneratorRESTClient(locationID string) (*cx.GeneratorsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewGeneratorsRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewGeneratorsRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewGeneratorsRESTClient(ctx, endpoint)
 }
 
-func CreateGeneratorGRPCClient(locationId string) (*cx.GeneratorsClient, error) {
+// CreateGeneratorGRPCClient creates a client for the generators service that calls the API over gRPC.
+func CreateGeneratorGRPCClient(locationID string) (*cx.GeneratorsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewGeneratorsClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewGeneratorsClient(ctx, endpoint)
 	}
-
+	return cx.NewGeneratorsClient(ctx, endpoint)
 }
 
+// CreateGenerator creates a generator.
 func CreateGenerator(generatorClient *cx.GeneratorsClient, agent *cxpb.Agent, name, prompt, localeID string) (*cxpb.Generator, error) {
 	ctx := context.Background()
 
@@ -67,6 +66,7 @@ func CreateGenerator(generatorClient *cx.GeneratorsClient, agent *cxpb.Agent, na
 	return generatorClient.CreateGenerator(ctx, reqCreateGenerator)
 }
 
+// ParsePlaceHolders returns a placeholder for every word of the prompt that starts with "$".
 func ParsePlaceHolders(prompt string) ([]*cxpb.Generator_Placeholder, error) {
 	placeholders := []*cxpb.Generator_Placeholder{}
 	words := strings.Split(prompt, " ")
@@ -85,10 +85,11 @@ func ParsePlaceHolders(prompt string) ([]*cxpb.Generator_Placeholder, error) {
 	return placeholders, nil
 }
 
+// UpdateGenerator updates a generator.
 func UpdateGenerator(generatorClient *cx.GeneratorsClient, agent *cxpb.Agent, name, prompt, localeID string) (*cxpb.Generator, error) {
 	ctx := context.Background()
 
-	generator, err := GetGeneratorIdByName(generatorClient, agent, name)
+	generator, err := GetGeneratorIDByName(generatorClient, agent, name)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +117,8 @@ func UpdateGenerator(generatorClient *cx.GeneratorsClient, agent *cxpb.Agent, na
 	return generatorClient.UpdateGenerator(ctx, reqUpdateGenerator)
 }
 
-func GetGeneratorIdByName(generatorClient *cx.GeneratorsClient, agent *cxpb.Agent, name string) (*cxpb.Generator, error) {
+// GetGeneratorIDByName returns the generator that has the given display name.
+func GetGeneratorIDByName(generatorClient *cx.GeneratorsClient, agent *cxpb.Agent, name string) (*cxpb.Generator, error) {
 	ctx := context.Background()
 
 	reqGeneratorsList := &cxpb.ListGeneratorsRequest{
@@ -137,13 +139,13 @@ func GetGeneratorIdByName(generatorClient *cx.GeneratorsClient, agent *cxpb.Agen
 	}
 
 	return nil, errors.New("generator not found")
-
 }
 
+// DeleteGenerator deletes a generator.
 func DeleteGenerator(generatorClient *cx.GeneratorsClient, agent *cxpb.Agent, name, force string) error {
 	ctx := context.Background()
 
-	generator, err := GetGeneratorIdByName(generatorClient, agent, name)
+	generator, err := GetGeneratorIDByName(generatorClient, agent, name)
 	if err != nil {
 		return err
 	}

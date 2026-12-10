@@ -32,10 +32,10 @@ var createCmd = &cobra.Command{
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
@@ -66,5 +66,4 @@ func init() {
 	createCmd.Flags().StringP("flexible", "f", "false", "Creates a flexible webhook. Possible values: true or false (optional)")
 	createCmd.Flags().StringP("request-body", "t", "", "Creates a request body for flexible webhook. It has to be in JSON Format (required only if flexible is true)")
 	createCmd.Flags().StringP("parameters-mapping", "m", "", "Creates a parameter mapping for flexible webhook, comma separated. The format is parameter@json-path,paramter2@json-path2. Example: my-param@$.fully.qualified.path.to.field (required only if flexible is true)")
-
 }

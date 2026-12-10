@@ -24,6 +24,14 @@ The `cxcli` has a command that allows you to update a standard or flexible webho
 
 The `cxcli` has a command that allows you to delete your standard or flexible webhook. You can find a more detailed explanation [here](/webhooks/delete).
 
+## List
+
+The `cxcli` has a command that lists the webhooks of an agent. You can find a more detailed explanation [here](/webhooks/list)
+
+## Get
+
+The `cxcli` has a command that shows all the information of a webhook. You can find a more detailed explanation [here](/webhooks/get)
+
 ## Useful Links
 
 If you want to see the full usage of the `cxcli webhook` command, please refer to this [page](/cmd/cxcli_webhook).

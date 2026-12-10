@@ -28,10 +28,10 @@ var deleteCmd = &cobra.Command{
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 
@@ -54,5 +54,4 @@ func init() {
 		os.Exit(1)
 	}
 	deleteCmd.Flags().StringP("force", "f", "", "Forces to delete the webhook and its references in environments and flows. Possible values: true or false (optional)")
-
 }

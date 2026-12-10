@@ -5,8 +5,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
-func Update(flowName, description, locationID, projectID, agentName, localeId, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) error {
-
+// Update updates a flow.
+func Update(flowName, description, locationID, projectID, agentName, localeID, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -19,12 +19,12 @@ func Update(flowName, description, locationID, projectID, agentName, localeId, n
 	}
 	defer flowClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
-	_, err = cxpkg.UpdateFlow(flowClient, agent, flowName, description, localeId, nluClassificationThreshold, nluModelType, nluModelTrainingMode)
+	_, err = cxpkg.UpdateFlow(flowClient, agent, flowName, description, localeID, nluClassificationThreshold, nluModelType, nluModelTrainingMode)
 	if err != nil {
 		return err
 	}

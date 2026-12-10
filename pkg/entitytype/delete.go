@@ -5,8 +5,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Delete deletes an entity type.
 func Delete(entityTypeName, locationID, projectID, agentName, force string) error {
-
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -19,7 +19,7 @@ func Delete(entityTypeName, locationID, projectID, agentName, force string) erro
 	}
 	defer agentClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

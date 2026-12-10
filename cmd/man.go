@@ -22,7 +22,7 @@ func newManCmd() *manCmd {
 		DisableFlagsInUseLine: true,
 		Hidden:                true,
 		Args:                  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(_ *cobra.Command, _ []string) error {
 			manPage, err := mcoral.NewManPage(1, root.cmd.Root())
 			if err != nil {
 				return err

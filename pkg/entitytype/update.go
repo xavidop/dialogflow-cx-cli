@@ -5,8 +5,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
-func Update(entityTypeName, locationID, projectID, agentName, localeId string, entities []string, redacted string) error {
-
+// Update updates an entity type.
+func Update(entityTypeName, locationID, projectID, agentName, localeID string, entities []string, redacted string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -19,12 +19,12 @@ func Update(entityTypeName, locationID, projectID, agentName, localeId string, e
 	}
 	defer entityTypeClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
-	_, err = cxpkg.UpdateEntityType(entityTypeClient, agent, entityTypeName, localeId, entities, redacted)
+	_, err = cxpkg.UpdateEntityType(entityTypeClient, agent, entityTypeName, localeID, entities, redacted)
 	if err != nil {
 		return err
 	}

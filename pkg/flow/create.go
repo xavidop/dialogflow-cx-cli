@@ -1,3 +1,5 @@
+// Package flow implements the actions of the cxcli flow commands that are
+// driven by flags.
 package flow
 
 import (
@@ -5,8 +7,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
-func Create(flowName, description, locationID, projectID, agentName, localeId, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) error {
-
+// Create creates a flow.
+func Create(flowName, description, locationID, projectID, agentName, localeID, nluClassificationThreshold, nluModelType, nluModelTrainingMode string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
 		return err
@@ -19,12 +21,12 @@ func Create(flowName, description, locationID, projectID, agentName, localeId, n
 	}
 	defer flowClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
-	flow, err := cxpkg.CreateFlow(flowClient, agent, flowName, description, localeId, nluClassificationThreshold, nluModelType, nluModelTrainingMode)
+	flow, err := cxpkg.CreateFlow(flowClient, agent, flowName, description, localeID, nluClassificationThreshold, nluModelType, nluModelTrainingMode)
 	if err != nil {
 		return err
 	}

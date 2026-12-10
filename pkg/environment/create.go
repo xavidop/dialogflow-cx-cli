@@ -1,3 +1,5 @@
+// Package environment implements the actions of the cxcli environment commands that are
+// driven by flags.
 package environment
 
 import (
@@ -5,6 +7,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Create creates an environment.
 func Create(name, description, locationID, projectID, agentName string, flowVersions []string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -30,7 +33,7 @@ func Create(name, description, locationID, projectID, agentName string, flowVers
 	}
 	defer flowClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

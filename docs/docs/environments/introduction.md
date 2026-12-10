@@ -29,6 +29,22 @@ In Dialogflow CX, when you are testing your agents, you can save those tests and
 
 The `cxcli` tool has a command that allows you to run these CI/CD pipelines from your terminal or from your CI processes. You can find a more detailed explanation [here](/environments/cicd).
 
+## List
+
+The `cxcli` has a command that lists the environments of an agent. You can find a more detailed explanation [here](/environments/list)
+
+## Get
+
+The `cxcli` has a command that shows all the information of an environment. You can find a more detailed explanation [here](/environments/get)
+
+## History
+
+The `cxcli` has a command that shows the previous configurations of an environment. You can find a more detailed explanation [here](/environments/history)
+
+## Deploy
+
+The `cxcli` has a command that deploys a flow version to an environment. You can find a more detailed explanation [here](/environments/deploy)
+
 ## Useful Links
 
 If you want to see the full usage of the `cxcli environment` command, please refer to this [page](/cmd/cxcli_environment).

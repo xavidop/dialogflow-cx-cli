@@ -6,8 +6,8 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Update updates an agent.
 func Update(agentName, locationID, projectID string, updateInput *types.CreateUpdateAgent) error {
-
 	agentClient, err := cxpkg.CreateAgentGRPCClient(locationID)
 	if err != nil {
 		return err

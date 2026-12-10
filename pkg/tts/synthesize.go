@@ -1,3 +1,4 @@
+// Package tts converts text to audio with the Text-to-Speech API.
 package tts
 
 import (
@@ -6,8 +7,8 @@ import (
 	"github.com/xavidop/dialogflow-cx-cli/internal/global"
 )
 
+// Synthesize converts the input text to speech and writes the audio to the output file.
 func Synthesize(input string, locale string, output string) error {
-
 	client, err := CreateTTSClient()
 	if err != nil {
 		return err
@@ -19,7 +20,7 @@ func Synthesize(input string, locale string, output string) error {
 		return err
 	}
 
-	err = os.WriteFile(output, resp.AudioContent, 0644)
+	err = os.WriteFile(output, resp.AudioContent, 0o644)
 	if err != nil {
 		return err
 	}

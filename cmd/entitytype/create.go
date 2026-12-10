@@ -20,20 +20,20 @@ var createCmd = &cobra.Command{
 		locationID, _ := cmd.Flags().GetString("location-id")
 		projectID, _ := cmd.Flags().GetString("project-id")
 		agentName, _ := cmd.Flags().GetString("agent-name")
-		localeId, _ := cmd.Flags().GetString("locale")
+		localeID, _ := cmd.Flags().GetString("locale")
 		entities, _ := cmd.Flags().GetStringSlice("entities")
 		redacted, _ := cmd.Flags().GetString("redacted")
 		entityTypeName := args[0]
 
-		if err := entitytype.Create(entityTypeName, locationID, projectID, agentName, localeId, entities, redacted); err != nil {
+		if err := entitytype.Create(entityTypeName, locationID, projectID, agentName, localeID, entities, redacted); err != nil {
 			global.Log.Errorf("%s", err.Error())
 			os.Exit(1)
 		}
 	},
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		cmdutils.PreRun(cmd.Name())
 	},
-	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+	PersistentPostRun: func(_ *cobra.Command, _ []string) {
 	},
 }
 

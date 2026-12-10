@@ -6,6 +6,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// Test is a test file of the NLU profiler: a list of checks in a locale.
 type Test struct {
 	Name        string   `yaml:"name"`
 	Description string   `yaml:"description"`
@@ -13,6 +14,7 @@ type Test struct {
 	Checks      []*Check `yaml:"checks"`
 }
 
+// NewTest reads a test from a YAML file.
 func NewTest(file string) (*Test, error) {
 	test := &Test{}
 
@@ -21,7 +23,7 @@ func NewTest(file string) (*Test, error) {
 		return test, err
 	}
 
-	err = yaml.Unmarshal([]byte(yfile), &test)
+	err = yaml.Unmarshal(yfile, &test)
 	if err != nil {
 		return test, err
 	}

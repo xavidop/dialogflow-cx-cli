@@ -1,0 +1,14 @@
+displayName: Greeting
+tags:
+  - "#smoke"
+notes: The agent greets the user.
+testCaseConversationTurns:
+  - userInput:
+      input:
+        text:
+          text: hi
+        languageCode: en
+    virtualAgentOutput:
+      textResponses:
+        - text:
+            - Hello! How can I help you?

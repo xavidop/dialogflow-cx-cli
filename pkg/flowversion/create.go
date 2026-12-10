@@ -1,3 +1,5 @@
+// Package flowversion implements the actions of the cxcli flow-version commands that are
+// driven by flags.
 package flowversion
 
 import (
@@ -5,6 +7,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Create creates a flow version.
 func Create(name, description, startFlowName, locationID, projectID, agentName string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -24,12 +27,12 @@ func Create(name, description, startFlowName, locationID, projectID, agentName s
 	}
 	defer flowClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
-	flow, err := cxpkg.GetFlowIdByName(flowClient, agent, startFlowName)
+	flow, err := cxpkg.GetFlowIDByName(flowClient, agent, startFlowName)
 	if err != nil {
 		return err
 	}

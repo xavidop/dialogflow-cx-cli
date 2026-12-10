@@ -7,25 +7,25 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Export exports an agent to the output file in the given format.
 func Export(locationID, projectID, agentName, output, exportFormat string) error {
-
 	agentClient, err := cxpkg.CreateAgentGRPCClient(locationID)
 	if err != nil {
 		return err
 	}
 	defer agentClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}
 
-	responseData, err := cxpkg.ExportAgentById(agentClient, agent.GetName(), exportFormat)
+	responseData, err := cxpkg.ExportAgentByID(agentClient, agent.GetName(), exportFormat)
 	if err != nil {
 		return err
 	}
 
-	err = os.WriteFile(output, responseData.GetAgentContent(), 0644)
+	err = os.WriteFile(output, responseData.GetAgentContent(), 0o644)
 	if err != nil {
 		return err
 	}

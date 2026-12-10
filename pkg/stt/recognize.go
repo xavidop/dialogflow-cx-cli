@@ -1,3 +1,4 @@
+// Package stt transcribes audio files with the Speech-to-Text API.
 package stt
 
 import (
@@ -6,8 +7,8 @@ import (
 	"github.com/xavidop/dialogflow-cx-cli/internal/global"
 )
 
+// Recognize transcribes the input audio file and logs the result.
 func Recognize(input string, locale string) error {
-
 	client, err := CreateSTTClient()
 	if err != nil {
 		return err
@@ -22,7 +23,6 @@ func Recognize(input string, locale string) error {
 	if global.Output == "json" {
 		global.Log.Infof("%v\n", resp.GetResults())
 	} else {
-
 		for _, resp := range resp.GetResults() {
 			if global.Verbose {
 				global.Log.Infof("Duration time: %d miliseconds\n", resp.GetResultEndTime().GetNanos()/int32(time.Millisecond))

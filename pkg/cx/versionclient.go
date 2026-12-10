@@ -12,34 +12,33 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-func CreateVersionRESTClient(locationId string) (*cx.VersionsClient, error) {
+// CreateVersionRESTClient creates a client for the versions service that calls the API over REST.
+func CreateVersionRESTClient(locationID string) (*cx.VersionsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewVersionsRESTClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewVersionsRESTClient(ctx, endpoint)
 	}
-
+	return cx.NewVersionsRESTClient(ctx, endpoint)
 }
 
-func CreateVersionGRPCClient(locationId string) (*cx.VersionsClient, error) {
+// CreateVersionGRPCClient creates a client for the versions service that calls the API over gRPC.
+func CreateVersionGRPCClient(locationID string) (*cx.VersionsClient, error) {
 	ctx := context.Background()
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com:443", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewVersionsClient(ctx, credentials, endpoint)
-	} else {
-		return cx.NewVersionsClient(ctx, endpoint)
 	}
-
+	return cx.NewVersionsClient(ctx, endpoint)
 }
 
+// CreateVersion creates a flow version.
 func CreateVersion(versionClient *cx.VersionsClient, flow *cxpb.Flow, description, name string) (*cxpb.Version, error) {
 	ctx := context.Background()
 
@@ -64,10 +63,11 @@ func CreateVersion(versionClient *cx.VersionsClient, flow *cxpb.Flow, descriptio
 	return resp, nil
 }
 
+// UpdateVersion updates a flow version.
 func UpdateVersion(versionClient *cx.VersionsClient, flow *cxpb.Flow, description, name string) (*cxpb.Version, error) {
 	ctx := context.Background()
 
-	version, err := GetVersionIdByName(versionClient, flow, name)
+	version, err := GetVersionIDByName(versionClient, flow, name)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,8 @@ func UpdateVersion(versionClient *cx.VersionsClient, flow *cxpb.Flow, descriptio
 	return versionClient.UpdateVersion(ctx, reqUpdateVersion)
 }
 
-func GetVersionIdByName(versionClient *cx.VersionsClient, flow *cxpb.Flow, name string) (*cxpb.Version, error) {
+// GetVersionIDByName returns the flow version that has the given display name.
+func GetVersionIDByName(versionClient *cx.VersionsClient, flow *cxpb.Flow, name string) (*cxpb.Version, error) {
 	ctx := context.Background()
 
 	reqVersionList := &cxpb.ListVersionsRequest{
@@ -107,13 +108,13 @@ func GetVersionIdByName(versionClient *cx.VersionsClient, flow *cxpb.Flow, name 
 	}
 
 	return nil, errors.New("version not found")
-
 }
 
+// DeleteVersion deletes a flow version.
 func DeleteVersion(versionClient *cx.VersionsClient, flow *cxpb.Flow, name string) error {
 	ctx := context.Background()
 
-	version, err := GetVersionIdByName(versionClient, flow, name)
+	version, err := GetVersionIDByName(versionClient, flow, name)
 	if err != nil {
 		return err
 	}

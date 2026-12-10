@@ -5,6 +5,7 @@ import (
 	cxpkg "github.com/xavidop/dialogflow-cx-cli/pkg/cx"
 )
 
+// Update updates a generator.
 func Update(name, locationID, projectID, agentName, prompt, localeID string) error {
 	agentClient, err := cxpkg.CreateAgentRESTClient(locationID)
 	if err != nil {
@@ -18,7 +19,7 @@ func Update(name, locationID, projectID, agentName, prompt, localeID string) err
 	}
 	defer generatorClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, agentName, projectID, locationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, agentName, projectID, locationID)
 	if err != nil {
 		return err
 	}

@@ -13,48 +13,46 @@ import (
 	"google.golang.org/api/option"
 )
 
-func CreateSessionRESTClient(locationId string) (*cx.SessionsClient, error) {
+// CreateSessionRESTClient creates a client for the sessions service that calls the API over REST.
+func CreateSessionRESTClient(locationID string) (*cx.SessionsClient, error) {
 	ctx := context.Background()
 
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewSessionsRESTClient(ctx, credentials, endpoint)
 
-	} else {
-		return cx.NewSessionsRESTClient(ctx, endpoint)
-
 	}
+	return cx.NewSessionsRESTClient(ctx, endpoint)
 }
 
-func CreateSessionGRPCClient(locationId string) (*cx.SessionsClient, error) {
+// CreateSessionGRPCClient creates a client for the sessions service that calls the API over gRPC.
+func CreateSessionGRPCClient(locationID string) (*cx.SessionsClient, error) {
 	ctx := context.Background()
 
-	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com", locationId)
+	endpointString := fmt.Sprintf("%s-dialogflow.googleapis.com", locationID)
 	endpoint := option.WithEndpoint(endpointString)
 
 	if global.Credentials != "" {
-		credentials := option.WithCredentialsFile(global.Credentials)
+		credentials := option.WithAuthCredentialsFile(global.CredentialsType, global.Credentials)
 		return cx.NewSessionsClient(ctx, credentials, endpoint)
 
-	} else {
-		return cx.NewSessionsClient(ctx, endpoint)
-
 	}
+	return cx.NewSessionsClient(ctx, endpoint)
 }
 
-func DetectIntentFromText(sessionClient *cx.SessionsClient, agent *cxpb.Agent, localeId string, input string, sessionId string) (*cxpb.DetectIntentResponse, error) {
-
+// DetectIntentFromText sends a text input to the agent and returns its response.
+func DetectIntentFromText(sessionClient *cx.SessionsClient, agent *cxpb.Agent, localeID string, input string, sessionID string) (*cxpb.DetectIntentResponse, error) {
 	textInput := cxpb.TextInput{Text: input}
 	queryTextInput := cxpb.QueryInput_Text{Text: &textInput}
 	queryInput := cxpb.QueryInput{
 		Input:        &queryTextInput,
-		LanguageCode: localeId,
+		LanguageCode: localeID,
 	}
 
-	response, err := DetectIntent(sessionClient, agent, &queryInput, sessionId)
+	response, err := DetectIntent(sessionClient, agent, &queryInput, sessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -62,8 +60,8 @@ func DetectIntentFromText(sessionClient *cx.SessionsClient, agent *cxpb.Agent, l
 	return response, nil
 }
 
-func DetectIntentFromAudio(sessionClient *cx.SessionsClient, agent *cxpb.Agent, localeId string, audioFile string, sessionId string) (*cxpb.DetectIntentResponse, error) {
-
+// DetectIntentFromAudio sends the content of an audio file to the agent and returns its response.
+func DetectIntentFromAudio(sessionClient *cx.SessionsClient, agent *cxpb.Agent, localeID string, audioFile string, sessionID string) (*cxpb.DetectIntentResponse, error) {
 	dat, err := os.ReadFile(audioFile)
 	if err != nil {
 		return nil, err
@@ -83,10 +81,10 @@ func DetectIntentFromAudio(sessionClient *cx.SessionsClient, agent *cxpb.Agent, 
 	}
 	queryInput := cxpb.QueryInput{
 		Input:        &queryAudioInput,
-		LanguageCode: localeId,
+		LanguageCode: localeID,
 	}
 
-	response, err := DetectIntent(sessionClient, agent, &queryInput, sessionId)
+	response, err := DetectIntent(sessionClient, agent, &queryInput, sessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -94,13 +92,15 @@ func DetectIntentFromAudio(sessionClient *cx.SessionsClient, agent *cxpb.Agent, 
 	return response, nil
 }
 
-func DetectIntent(sessionClient *cx.SessionsClient, agent *cxpb.Agent, queryinput *cxpb.QueryInput, sessionId string) (*cxpb.DetectIntentResponse, error) {
-	if sessionId == "" {
-		sessionId = uuid.NewString()
+// DetectIntent sends a query input to the agent and returns its response. A session ID is
+// generated when sessionID is empty.
+func DetectIntent(sessionClient *cx.SessionsClient, agent *cxpb.Agent, queryinput *cxpb.QueryInput, sessionID string) (*cxpb.DetectIntentResponse, error) {
+	if sessionID == "" {
+		sessionID = uuid.NewString()
 	}
 	ctx := context.Background()
 
-	sessionPath := fmt.Sprintf("%s/sessions/%s", agent.GetName(), sessionId)
+	sessionPath := fmt.Sprintf("%s/sessions/%s", agent.GetName(), sessionID)
 
 	request := cxpb.DetectIntentRequest{Session: sessionPath, QueryInput: queryinput}
 

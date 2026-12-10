@@ -1,6 +1,8 @@
+// Package profileconversation runs the suites of the conversation profiler.
 package profileconversation
 
 import (
+	"context"
 	"fmt"
 	"regexp"
 	"strings"
@@ -11,7 +13,6 @@ import (
 	"github.com/adrg/strutil/metrics"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
-	"github.com/tmc/langchaingo/llms/vertexai"
 	"github.com/xavidop/dialogflow-cx-cli/internal/global"
 	types "github.com/xavidop/dialogflow-cx-cli/internal/types/profileconversation"
 	"github.com/xavidop/dialogflow-cx-cli/internal/types/profileconversation/configurations"
@@ -20,8 +21,8 @@ import (
 	vertexaipkg "github.com/xavidop/dialogflow-cx-cli/pkg/vertexai"
 )
 
+// ExecuteSuite runs every test of a conversation profiler suite file.
 func ExecuteSuite(suiteFile string) error {
-
 	var errstrings []string
 
 	suite, err := types.NewSuite(suiteFile)
@@ -35,15 +36,12 @@ func ExecuteSuite(suiteFile string) error {
 	}
 	defer agentClient.Close()
 
-	agent, err := cxpkg.GetAgentIdByName(agentClient, suite.AgentName, suite.ProjectID, suite.LocationID)
+	agent, err := cxpkg.GetAgentIDByName(agentClient, suite.AgentName, suite.ProjectID, suite.LocationID)
 	if err != nil {
 		return err
 	}
 
-	palmTextClient, err := vertexaipkg.CreatePalmClient(suite.ProjectID)
-	if err != nil {
-		return err
-	}
+	textGenerator := vertexaipkg.NewTextGenerator(suite.ProjectID)
 
 	sessionsClient, err := cxpkg.CreateSessionRESTClient(suite.LocationID)
 	if err != nil {
@@ -52,7 +50,7 @@ func ExecuteSuite(suiteFile string) error {
 	defer sessionsClient.Close()
 
 	global.Log.Infof("Running suite: %s", suite.Name)
-	sessionId := uuid.NewString()
+	sessionID := uuid.NewString()
 
 	for _, testInfo := range suite.Tests {
 		testInfo.File = utils.GetRelativeFilePathFromParentFile(suiteFile, testInfo.File)
@@ -69,7 +67,7 @@ func ExecuteSuite(suiteFile string) error {
 
 			interactionTypeLog := interactionLog.WithField("input", interaction.User.Type)
 
-			response, err := getResponse(sessionsClient, palmTextClient, agent, test, interaction, testInfo, sessionId, interactionTypeLog)
+			response, err := getResponse(sessionsClient, textGenerator, agent, test, interaction, testInfo, sessionID, interactionTypeLog)
 			if err != nil {
 				return err
 			}
@@ -129,10 +127,8 @@ func ExecuteSuite(suiteFile string) error {
 
 	if len(errstrings) > 0 {
 		return fmt.Errorf("there are %d errors in total", len(errstrings))
-	} else {
-		return nil
 	}
-
+	return nil
 }
 
 func executeSimilarity(validation *types.Validate, agentResponse string, log *logrus.Entry) error {
@@ -188,7 +184,6 @@ func executeContains(validation *types.Validate, agentResponse string, log *logr
 		if !strings.Contains(strings.ToLower(validation.Value), strings.ToLower(agentResponse)) {
 			return fmt.Errorf("text %s does not contains \"%s\"", validation.Value, agentResponse)
 		}
-
 	}
 	return nil
 }
@@ -233,7 +228,6 @@ func executeEquals(validation *types.Validate, agentResponse string, log *logrus
 		if !strings.EqualFold(validation.Value, agentResponse) {
 			return fmt.Errorf("text %s is not equal to \"%s\"", validation.Value, agentResponse)
 		}
-
 	}
 
 	return nil
@@ -365,11 +359,10 @@ func executeSimilarityOverlapCoefficient(validation *types.Validate, agentRespon
 	return nil
 }
 
-func getResponse(sessionsClient *cx.SessionsClient, palmTextClient *vertexai.LLM, agent *cxpb.Agent, test *types.Test, interaction *types.Interaction, testInfo *types.Tests, sessionId string, log *logrus.Entry) (*cxpb.DetectIntentResponse, error) {
-
+func getResponse(sessionsClient *cx.SessionsClient, textGenerator *vertexaipkg.TextGenerator, agent *cxpb.Agent, test *types.Test, interaction *types.Interaction, testInfo *types.Tests, sessionID string, log *logrus.Entry) (*cxpb.DetectIntentResponse, error) {
 	switch interaction.User.Type {
 	case "prompt":
-		textGenerated, err := vertexaipkg.GenerateText(palmTextClient, interaction.User.Prompt)
+		textGenerated, err := textGenerator.GenerateText(context.Background(), interaction.User.Prompt)
 		if err != nil {
 			return nil, err
 		}
@@ -377,18 +370,17 @@ func getResponse(sessionsClient *cx.SessionsClient, palmTextClient *vertexai.LLM
 
 		log.Infof("User> %s (auto-generated from prompt: \"%s\")", textGenerated, interaction.User.Prompt)
 
-		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, textGenerated, sessionId)
+		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, textGenerated, sessionID)
 	case "text":
 		log.Infof("User> %s", interaction.User.Text)
 
-		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, interaction.User.Text, sessionId)
+		return cxpkg.DetectIntentFromText(sessionsClient, agent, test.LocaleID, interaction.User.Text, sessionID)
 	case "audio":
 		log.Infof("User> %s", interaction.User.Audio)
 
 		audioFile := utils.GetRelativeFilePathFromParentFile(testInfo.File, interaction.User.Audio)
-		return cxpkg.DetectIntentFromAudio(sessionsClient, agent, test.LocaleID, audioFile, sessionId)
+		return cxpkg.DetectIntentFromAudio(sessionsClient, agent, test.LocaleID, audioFile, sessionID)
 	}
 
 	return nil, fmt.Errorf("option not \"%s\" accepted", interaction.User.Type)
-
 }
