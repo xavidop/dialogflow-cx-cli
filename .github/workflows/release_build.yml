@@ -52,9 +52,13 @@ jobs:
           chmod +x *.sh
           # prevent choco build to calculate version from tag of main repository
           unset GITHUB_REF GITHUB_BASE_REF GITHUB_HEAD_REF
-          ./build.sh --configuration=ReleaseOfficial
-          cp docker/choco_wrapper code_drop/temp/_PublishedApps/choco/choco_wrapper
-          cp -r ./code_drop/temp/_PublishedApps/choco/ /opt/chocolatey
+          # choco's own unit tests target .NET Framework, and the .NET SDK of
+          # the runner no longer runs those on Linux. They are not needed to
+          # package cxcli.
+          ./build.sh --configuration=ReleaseOfficial --testExecutionType=none
+          # choco publishes to a net48 folder, as in its docker/Dockerfile.linux.
+          cp docker/choco_wrapper code_drop/temp/_PublishedApps/choco/net48/choco_wrapper
+          cp -r ./code_drop/temp/_PublishedApps/choco/net48/ /opt/chocolatey
           mkdir /opt/chocolatey/lib
           cp /opt/chocolatey/choco_wrapper /usr/local/bin/choco
           cp /opt/chocolatey/choco_wrapper /usr/local/bin/choco.exe
