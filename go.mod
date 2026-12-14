@@ -3,7 +3,7 @@ module github.com/xavidop/dialogflow-cx-cli
 go 1.27.5
 
 require (
-	cloud.google.com/go/auth v0.24.5
+	cloud.google.com/go/auth v0.24.6
 	cloud.google.com/go/dialogflow v1.89.1
 	cloud.google.com/go/longrunning v1.5.0
 	cloud.google.com/go/speech v1.38.1
